@@ -58,4 +58,5 @@ centralized-log-system/
   - `execute-wbs-task`: Quy trình thực thi task theo DAG, kiểm soát `STATE.md` và đồng bộ file Excel.
   - `docker-infra-ops`: Vận hành, kiểm tra RAM, Kafka KRaft, Fluent Bit buffer và Elasticsearch ILM.
   - `nestjs-service-scaffold`: Khung chuẩn Modular 3 lớp và các mẫu thiết kế GoF cho 3 dịch vụ Backend.
+  - `csla-soft-ui`: Hệ thống thiết kế Hybrid Neumorphism Soft UI + TailwindCSS & Recharts tokens cho 6 màn hình `apps/web-dashboard` (`WEB-002` → `WEB-009`).
   - `ch5-benchmark-verify`: Quy trình bắn tải `log-generator` và chạy đo kiểm tự động Bảng 5.1 & Bảng 5.2 Chương 5.

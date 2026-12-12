@@ -8,9 +8,9 @@ Tài liệu này áp dụng cho toàn bộ kho mã nguồn Monorepo **Hệ thố
 
 ## 1. Quy trình Thực thi Công việc Theo Lộ trình (`STATE.md` & `docs/wbs/`)
 
-Dự án được chia thành **64 Tasks (200 Story Points)** qua **10 Đợt thực thi (Wave 0 → Wave 9)** có phụ thuộc chặt chẽ (DAG).
+Dự án được chia thành **64 Tasks (200 Story Points)** qua **10 Đợt thực thi (Wave 0 → Wave 9)** có phụ thuộc chặt chẽ (DAG), do sinh viên **La Văn Hiến** trực tiếp thực hiện.
 
-Khi người dùng yêu cầu thực hiện một công việc (theo mã như `INF-003`, theo tên thành viên như *La Văn Hiến*, hoặc theo đợt/sprint):
+Khi người dùng yêu cầu thực hiện một công việc (theo mã như `INF-003`, task tiếp theo trong lộ trình, hoặc theo đợt/sprint):
 1. **Đọc trạng thái trước tiên:** Mở [STATE.md](./STATE.md) và [docs/wbs/ROADMAP.md](./docs/wbs/ROADMAP.md) (kích hoạt skill `execute-wbs-task` nếu có).
 2. **Kiểm tra điều kiện tiên quyết (`Deps`):**
    - Chỉ thực hiện ngay khi toàn bộ task trong danh sách `Deps` đã ở trạng thái `[x]`.
@@ -35,7 +35,7 @@ centralized-log-system/
 ├── shared/                    # Gói @csla/shared: JSON Log Schema 9 trường (dtos/) & PiiMasker (masking/)
 ├── infra/                     # Cấu hình Fluent Bit, Nginx, Elasticsearch ILM & bản sao docker-compose.yml
 ├── scripts/                   # Bộ script tự động kiểm thử & xuất số liệu Chương 5 (verify-ch5.ts)
-├── docs/                      # Báo cáo KTVTKPM.docx, File Excel kế hoạch nhóm & thư viện docs/wbs/
+├── docs/                      # Báo cáo KTVTKPM.docx, File Excel kế hoạch Demo & thư viện docs/wbs/
 ├── docker-compose.yml         # File khởi chạy trọn bộ hệ thống từ thư mục gốc (khớp Phụ lục B)
 └── STATE.md                   # Bảng điều khiển trạng thái tiến độ 64 tasks
 ```

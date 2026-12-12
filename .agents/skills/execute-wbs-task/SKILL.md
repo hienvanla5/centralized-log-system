@@ -2,14 +2,14 @@
 name: execute-wbs-task
 description: >-
   Use this skill whenever the user asks to execute, continue, check, or update a WBS task
-  (e.g., INF-003, STR-006, API-005, WEB-004), run the next task for a team member (such as La Văn Hiến),
+  (e.g., INF-003, STR-006, API-005, WEB-004), run the next ready task in the roadmap,
   implement a Wave/Sprint from docs/wbs/ROADMAP.md, or synchronize task progress between STATE.md
-  and the team's Excel plan.
+  and the Excel WBS plan.
 ---
 
 # Execute WBS Task & Control `STATE.md`
 
-Quy trình chuẩn 6 bước đảm bảo Agent thực hiện mọi công việc đúng thứ tự đồ thị phụ thuộc (DAG) và giữ đồng bộ tuyệt đối giữa `STATE.md` và `docs/Kế hoạch triển khai demo chương trình - CSLA.xlsx`.
+Quy trình chuẩn 6 bước đảm bảo Agent thực hiện mọi công việc của **La Văn Hiến** đúng thứ tự đồ thị phụ thuộc (DAG) và giữ đồng bộ tuyệt đối giữa `STATE.md` và `docs/Kế hoạch triển khai demo chương trình - CSLA.xlsx`.
 
 ## Quy trình Thực hiện (6 Bước Bắt buộc)
 
@@ -20,9 +20,8 @@ Chạy script kiểm tra trạng thái sẵn sàng của task (hoặc tìm task 
 # Kiểm tra một task cụ thể:
 python .agents/skills/execute-wbs-task/scripts/check_task_ready.py INF-003
 
-# Hoặc xem toàn bộ task đã mở khóa sẵn sàng làm ngay (có thể lọc theo thành viên):
+# Hoặc xem toàn bộ task đã mở khóa sẵn sàng làm ngay:
 python .agents/skills/execute-wbs-task/scripts/check_task_ready.py --next
-python .agents/skills/execute-wbs-task/scripts/check_task_ready.py --owner "La Văn Hiến"
 ```
 
 - Nếu kết quả báo **`BLOCKED`**: Dừng lại, thông báo rõ các mã task tiên quyết còn thiếu cho người dùng và đề xuất thực hiện task tiên quyết đó trước.
@@ -50,7 +49,7 @@ Thực thi đúng danh sách `Tệp mục tiêu dự kiến` và `Kết quả k�
 Thực thi lệnh kiểm chứng được ghi trong đặc tả của task (ví dụ: `npm run build --workspace=...`, `docker compose config --quiet`, hoặc gọi thử endpoint REST/healthcheck).
 - Nếu lỗi: Sửa triệt để cho tới khi PASS, tuyệt đối không chuyển trạng thái `done` khi còn lỗi biên dịch/runtime.
 
-### Bước 6: Chốt Hoàn thành & Đồng bộ Sang File Excel Nhóm
+### Bước 6: Chốt Hoàn thành & Đồng bộ Sang File Excel Kế hoạch
 Ngay sau khi kiểm chứng thành công, cập nhật `STATE.md` (tự động tính lại % tiến độ, bảng hàng đợi *Next Unblocked Tasks*, ghi nhật ký kiểm toán) và đồng bộ sang file Excel bằng 1 lệnh:
 
 ```powershell

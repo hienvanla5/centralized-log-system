@@ -1,39 +1,39 @@
 # Phân hệ Backend API, CSDL Quản trị, Báo cáo Lô & Observability (`API-001` → `API-019`)
 
 > Nguồn đồng bộ 1:1 từ sheet **`Tasks - API & Storage`** trong file `docs/Kế hoạch triển khai demo chương trình - CSLA.xlsx`.
-> Tổng khối lượng phân hệ: **19 Tasks** — **65 Story Points**.
+> Người thực hiện: **La Văn Hiến** | Tổng khối lượng phân hệ: **19 Tasks** — **65 Story Points**.
 
 ## Bảng Tổng hợp Nhanh
 
 | Mã Task | Đợt (Wave) | Sprint | Tên công việc | Phụ trách | Ưu tiên | SP | Phụ thuộc | Trạng thái |
-| :---: | :---: | :---: | :--- | :--- | :---: | :-: | :--- | :---: |
-| `API-001` | Đợt 0 | Sprint 1 | Thiết kế kiến trúc kết hợp EDA & Microservices, mô hình 4+1 Views, đánh giá ATAM & đặc tả 8 API cốt lõi | **Vũ Anh Minh** | Bắt buộc | 2 | Không | Hoàn thành |
-| `API-002` | Đợt 3 | Sprint 2 | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | **Vũ Anh Minh** | Bắt buộc | 3 | `STR-001`, `INF-005` | Chưa thực hiện |
-| `API-003` | Đợt 3 | Sprint 2 | Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs) | **Dương Việt Nam** | Bắt buộc | 4 | `API-002`, `WEB-001` | Chưa thực hiện |
-| `API-004` | Đợt 3 | Sprint 2 | Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định | **Dương Việt Nam** | Bắt buộc | 2 | `API-003` | Chưa thực hiện |
-| `API-005` | Đợt 5 | Sprint 4 | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | **Vũ Anh Minh** | Bắt buộc | 4 | `API-004` | Chưa thực hiện |
-| `API-006` | Đợt 5 | Sprint 4 | Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1 | **Vũ Anh Minh** | Bắt buộc | 4 | `API-005` | Chưa thực hiện |
-| `API-007` | Đợt 5 | Sprint 4 | Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị | **Vũ Anh Minh** | Quan trọng | 3 | `API-006` | Chưa thực hiện |
-| `API-008` | Đợt 5 | Sprint 4 | Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation | **Dương Việt Nam** | Bắt buộc | 4 | `API-006`, `STR-017` | Chưa thực hiện |
-| `API-009` | Đợt 5 | Sprint 4 | Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm | **Dương Việt Nam** | Bắt buộc | 3 | `API-008` | Chưa thực hiện |
-| `API-010` | Đợt 5 | Sprint 4 | Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý | **Nguyễn Trung Hiếu** | Bắt buộc | 3 | `API-006`, `STR-006` | Chưa thực hiện |
-| `API-011` | Đợt 7 | Sprint 5 | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | **Nguyễn Trung Hiếu** | Bắt buộc | 3 | `API-007` | Chưa thực hiện |
-| `API-012` | Đợt 7 | Sprint 5 | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | **Nguyễn Văn Nghiệp** | Quan trọng | 4 | `API-006`, `STR-017` | Chưa thực hiện |
-| `API-013` | Đợt 7 | Sprint 5 | Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email | **Nguyễn Văn Nghiệp** | Quan trọng | 4 | `API-012` | Chưa thực hiện |
-| `API-014` | Đợt 7 | Sprint 5 | Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf\|xlsx phục vụ 3 vai trò RBAC | **Nguyễn Văn Nghiệp** | Quan trọng | 4 | `API-013` | Chưa thực hiện |
-| `API-015` | Đợt 7 | Sprint 5 | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | **Nguyễn Văn Nghiệp** | Quan trọng | 3 | `API-006`, `INF-007` | Chưa thực hiện |
-| `API-016` | Đợt 7 | Sprint 5 | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | **Vũ Anh Minh** | Bắt buộc | 4 | `API-006`, `STR-004`, `STR-014` | Chưa thực hiện |
-| `API-017` | Đợt 7 | Sprint 5 | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | **Vũ Anh Minh** | Bắt buộc | 4 | `API-006`, `STR-016`, `STR-017` | Chưa thực hiện |
-| `API-018` | Đợt 7 | Sprint 5 | Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog | **Vũ Anh Minh** | Bắt buộc | 4 | `API-016`, `API-017` | Chưa thực hiện |
-| `API-019` | Đợt 9 | Sprint 6 | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | **Vũ Anh Minh** | Bắt buộc | 3 | `INF-012`, `API-018` | Chưa thực hiện |
+| :---: | :---: | :---: | :--- | :---: | :---: | :-: | :--- | :---: |
+| `API-001` | Đợt 0 | Sprint 1 | Thiết kế kiến trúc kết hợp EDA & Microservices, mô hình 4+1 Views, đánh giá ATAM & đặc tả 8 API cốt lõi | La Văn Hiến | Bắt buộc | 2 | Không | Hoàn thành |
+| `API-002` | Đợt 3 | Sprint 2 | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | La Văn Hiến | Bắt buộc | 3 | `STR-001`, `INF-005` | Chưa thực hiện |
+| `API-003` | Đợt 3 | Sprint 2 | Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs) | La Văn Hiến | Bắt buộc | 4 | `API-002`, `WEB-001` | Chưa thực hiện |
+| `API-004` | Đợt 3 | Sprint 2 | Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định | La Văn Hiến | Bắt buộc | 2 | `API-003` | Chưa thực hiện |
+| `API-005` | Đợt 5 | Sprint 4 | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | La Văn Hiến | Bắt buộc | 4 | `API-004` | Chưa thực hiện |
+| `API-006` | Đợt 5 | Sprint 4 | Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1 | La Văn Hiến | Bắt buộc | 4 | `API-005` | Chưa thực hiện |
+| `API-007` | Đợt 5 | Sprint 4 | Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị | La Văn Hiến | Quan trọng | 3 | `API-006` | Chưa thực hiện |
+| `API-008` | Đợt 5 | Sprint 4 | Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation | La Văn Hiến | Bắt buộc | 4 | `API-006`, `STR-017` | Chưa thực hiện |
+| `API-009` | Đợt 5 | Sprint 4 | Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm | La Văn Hiến | Bắt buộc | 3 | `API-008` | Chưa thực hiện |
+| `API-010` | Đợt 5 | Sprint 4 | Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý | La Văn Hiến | Bắt buộc | 3 | `API-006`, `STR-006` | Chưa thực hiện |
+| `API-011` | Đợt 7 | Sprint 5 | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | La Văn Hiến | Bắt buộc | 3 | `API-007` | Chưa thực hiện |
+| `API-012` | Đợt 7 | Sprint 5 | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | La Văn Hiến | Quan trọng | 4 | `API-006`, `STR-017` | Chưa thực hiện |
+| `API-013` | Đợt 7 | Sprint 5 | Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email | La Văn Hiến | Quan trọng | 4 | `API-012` | Chưa thực hiện |
+| `API-014` | Đợt 7 | Sprint 5 | Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf\|xlsx phục vụ 3 vai trò RBAC | La Văn Hiến | Quan trọng | 4 | `API-013` | Chưa thực hiện |
+| `API-015` | Đợt 7 | Sprint 5 | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | La Văn Hiến | Quan trọng | 3 | `API-006`, `INF-007` | Chưa thực hiện |
+| `API-016` | Đợt 7 | Sprint 5 | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | La Văn Hiến | Bắt buộc | 4 | `API-006`, `STR-004`, `STR-014` | Chưa thực hiện |
+| `API-017` | Đợt 7 | Sprint 5 | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | La Văn Hiến | Bắt buộc | 4 | `API-006`, `STR-016`, `STR-017` | Chưa thực hiện |
+| `API-018` | Đợt 7 | Sprint 5 | Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog | La Văn Hiến | Bắt buộc | 4 | `API-016`, `API-017` | Chưa thực hiện |
+| `API-019` | Đợt 9 | Sprint 6 | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | La Văn Hiến | Bắt buộc | 3 | `INF-012`, `API-018` | Chưa thực hiện |
 
 ---
 
-## Đặc tả Chi tiết Từng Công việc ( Phục vụ Giao việc cho Agent )
+## Đặc tả Chi tiết Từng Công việc (Phục vụ Giao việc cho Agent)
 
 ### `API-001` — Thiết kế kiến trúc kết hợp EDA & Microservices, mô hình 4+1 Views, đánh giá ATAM & đặc tả 8 API cốt lõi
 - **User Story:** `CSLA-01-US-001` | **Mô-đun:** Đặc tả Kiến trúc 4+1 Views & API | **Loại công việc:** Kiến trúc & Đặc tả API
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 1` (`Đợt 0`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 1` (`Đợt 0`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** Chương 3, Chương 4, Phụ lục C (Bảng PL.1)
 - **Task tiên quyết (Depends on):** Không (có thể thực hiện độc lập)
 - **Mở khóa cho (Unlocks):** `INF-002`
@@ -44,7 +44,7 @@
 
 ### `API-002` — Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients
 - **User Story:** `CSLA-01-US-001` | **Mô-đun:** Khung Dịch vụ Backend (api-service) | **Loại công việc:** Phát triển Backend API
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 2` (`Đợt 3`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 3`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** ADR-01; Mục 3.2.2, Mục 3.4.3b, Bảng 3.14
 - **Task tiên quyết (Depends on):** `STR-001`, `INF-005`
 - **Mở khóa cho (Unlocks):** `API-003`
@@ -55,7 +55,7 @@
 
 ### `API-003` — Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs)
 - **User Story:** `CSLA-06-US-001` | **Mô-đun:** CSDL Quản trị PostgreSQL (Prisma) | **Loại công việc:** Thiết kế & Quản trị CSDL
-- **Người phụ trách:** **Dương Việt Nam** | **Giai đoạn:** `Sprint 2` (`Đợt 3`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 3`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** Mục 3.5.1, Mục 3.5.2 (Bảng 3.9)
 - **Task tiên quyết (Depends on):** `API-002`, `WEB-001`
 - **Mở khóa cho (Unlocks):** `API-004`
@@ -66,7 +66,7 @@
 
 ### `API-004` — Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định
 - **User Story:** `CSLA-06-US-001` | **Mô-đun:** Khởi tạo Dữ liệu Mẫu (Database Seed) | **Loại công việc:** Thiết kế & Quản trị CSDL
-- **Người phụ trách:** **Dương Việt Nam** | **Giai đoạn:** `Sprint 2` (`Đợt 3`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 3`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** FR-09, NFR-08; Mục 5.1.2, Phụ lục B
 - **Task tiên quyết (Depends on):** `API-003`
 - **Mở khóa cho (Unlocks):** `STR-003`, `API-005`
@@ -77,7 +77,7 @@
 
 ### `API-005` — Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò
 - **User Story:** `CSLA-06-US-002` | **Mô-đun:** Xác thực Đăng nhập Stateless JWT | **Loại công việc:** Bảo mật & Phân quyền
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-09, NFR-08; Bảng PL.1
 - **Task tiên quyết (Depends on):** `API-004`
 - **Mở khóa cho (Unlocks):** `API-006`
@@ -88,7 +88,7 @@
 
 ### `API-006` — Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1
 - **User Story:** `CSLA-06-US-002` | **Mô-đun:** Phân quyền RBAC 3 Vai trò (Guards) | **Loại công việc:** Bảo mật & Phân quyền
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-09, NFR-08; Hình 3.7, Bảng PL.1, TC-F09
 - **Task tiên quyết (Depends on):** `API-005`
 - **Mở khóa cho (Unlocks):** `API-007`, `API-008`, `API-010`, `API-012`, `API-015`, `API-016`, `API-017`, `WEB-003`
@@ -99,7 +99,7 @@
 
 ### `API-007` — Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị
 - **User Story:** `CSLA-06-US-002` | **Mô-đun:** Nhật ký Kiểm toán (Audit Logging) | **Loại công việc:** Bảo mật & Kiểm toán
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** BG-05, NFR-08; Bảng 3.5, Bảng 3.9
 - **Task tiên quyết (Depends on):** `API-006`
 - **Mở khóa cho (Unlocks):** `API-011`
@@ -110,7 +110,7 @@
 
 ### `API-008` — Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation
 - **User Story:** `CSLA-07-US-001` | **Mô-đun:** API Tìm kiếm Toàn văn & Histogram | **Loại công việc:** Phát triển API Tra cứu
-- **Người phụ trách:** **Dương Việt Nam** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-06, NFR-02; Hình 3.7, Bảng PL.1, TC-F06
 - **Task tiên quyết (Depends on):** `API-006`, `STR-017`
 - **Mở khóa cho (Unlocks):** `API-009`
@@ -121,7 +121,7 @@
 
 ### `API-009` — Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm
 - **User Story:** `CSLA-07-US-001` | **Mô-đun:** Bộ đệm Tìm kiếm Redis Cache (TTL 30s) | **Loại công việc:** Tối ưu Hiệu năng API
-- **Người phụ trách:** **Dương Việt Nam** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** NFR-02, ADR-04; Hình 3.7, TC-NFR04
 - **Task tiên quyết (Depends on):** `API-008`
 - **Mở khóa cho (Unlocks):** `WEB-004`
@@ -132,7 +132,7 @@
 
 ### `API-010` — Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý
 - **User Story:** `CSLA-07-US-003` | **Mô-đun:** API Quản lý Danh sách Sự cố (Incidents) | **Loại công việc:** Phát triển Backend API
-- **Người phụ trách:** **Nguyễn Trung Hiếu** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 4` (`Đợt 5`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-03, FR-04; Bảng 3.9, Bảng PL.1
 - **Task tiên quyết (Depends on):** `API-006`, `STR-006`
 - **Mở khóa cho (Unlocks):** `WEB-006`
@@ -143,7 +143,7 @@
 
 ### `API-011` — Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated
 - **User Story:** `CSLA-04-US-003` | **Mô-đun:** API Quản trị Quy tắc Cảnh báo Động | **Loại công việc:** Phát triển Backend API
-- **Người phụ trách:** **Nguyễn Trung Hiếu** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-09, NFR-07; Bảng PL.1, TC-F09
 - **Task tiên quyết (Depends on):** `API-007`
 - **Mở khóa cho (Unlocks):** `STR-010`
@@ -154,7 +154,7 @@
 
 ### `API-012` — Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ)
 - **User Story:** `CSLA-08-US-001` | **Mô-đun:** Tiến trình Cron Báo cáo Ngày (01:00 AM) | **Loại công việc:** Xử lý Lô (Cold Path Batch)
-- **Người phụ trách:** **Nguyễn Văn Nghiệp** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-07, NFR-02, NFR-03; QAS-04, TC-NFR03
 - **Task tiên quyết (Depends on):** `API-006`, `STR-017`
 - **Mở khóa cho (Unlocks):** `API-013`
@@ -165,7 +165,7 @@
 
 ### `API-013` — Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email
 - **User Story:** `CSLA-08-US-002` | **Mô-đun:** Bộ Kết xuất Báo cáo PDF & Excel | **Loại công việc:** Xử lý Lô & Xuất Tệp
-- **Người phụ trách:** **Nguyễn Văn Nghiệp** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-07; Mục 1.5, Bảng 3.9, TC-F07
 - **Task tiên quyết (Depends on):** `API-012`
 - **Mở khóa cho (Unlocks):** `API-014`
@@ -176,7 +176,7 @@
 
 ### `API-014` — Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf|xlsx phục vụ 3 vai trò RBAC
 - **User Story:** `CSLA-08-US-002` | **Mô-đun:** API Tra cứu & Tải Báo cáo Vận hành | **Loại công việc:** Phát triển Backend API
-- **Người phụ trách:** **Nguyễn Văn Nghiệp** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-07; Bảng PL.1, Hình 5.4, TC-F07
 - **Task tiên quyết (Depends on):** `API-013`
 - **Mở khóa cho (Unlocks):** `WEB-009`
@@ -187,7 +187,7 @@
 
 ### `API-015` — Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo
 - **User Story:** `CSLA-05-US-002` | **Mô-đun:** API Giám sát & Mô phỏng Vòng đời ILM | **Loại công việc:** Quản lý Lưu trữ ILM
-- **Người phụ trách:** **Nguyễn Văn Nghiệp** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Quan trọng` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-05, NFR-07; Bảng 3.11, TC-F05, TC-NFR06
 - **Task tiên quyết (Depends on):** `API-006`, `INF-007`
 - **Mở khóa cho (Unlocks):** `WEB-008`
@@ -198,7 +198,7 @@
 
 ### `API-016` — Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận
 - **User Story:** `CSLA-09-US-001` | **Mô-đun:** Bộ Thu thập Kafka Consumer Lag | **Loại công việc:** Pipeline Observability
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-08, NFR-06; QAS-05, Bảng 3.6
 - **Task tiên quyết (Depends on):** `API-006`, `STR-004`, `STR-014`
 - **Mở khóa cho (Unlocks):** `API-018`
@@ -209,7 +209,7 @@
 
 ### `API-017` — Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis
 - **User Story:** `CSLA-09-US-001` | **Mô-đun:** Bộ Thu thập Sức khỏe Kho ES & DLQ | **Loại công việc:** Pipeline Observability
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-08, NFR-06; QAS-05, TC-NFR05
 - **Task tiên quyết (Depends on):** `API-006`, `STR-016`, `STR-017`
 - **Mở khóa cho (Unlocks):** `API-018`
@@ -220,7 +220,7 @@
 
 ### `API-018` — Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog
 - **User Story:** `CSLA-09-US-001` | **Mô-đun:** API Chỉ số Giám sát Nội tại (<= 10s) | **Loại công việc:** Pipeline Observability
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 7`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `4`
 - **Ánh xạ Báo cáo:** FR-08, NFR-06; Bảng PL.1, TC-F08
 - **Task tiên quyết (Depends on):** `API-016`, `API-017`
 - **Mở khóa cho (Unlocks):** `INF-011`, `API-019`, `WEB-007`
@@ -231,7 +231,7 @@
 
 ### `API-019` — Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Kiểm chứng Bảo mật API & Hiệu năng Cache | **Loại công việc:** Kiểm thử & Tinh chỉnh API
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** TC-F08, TC-F09, TC-NFR04
 - **Task tiên quyết (Depends on):** `INF-012`, `API-018`
 - **Mở khóa cho (Unlocks):** `INF-013`

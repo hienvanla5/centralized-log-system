@@ -2,7 +2,7 @@
 
 > **Học phần:** Kiến trúc và Thiết kế Phần mềm (`KTV332`) — Trường ĐH Công nghệ Thông tin & Truyền thông (ICTU)  
 > **Mã số đề tài:** `78219` | **Giảng viên hướng dẫn:** ThS. Nguyễn Thị Dung  
-> **Lớp:** Kỹ thuật phần mềm K22B
+> **Sinh viên thực hiện triển khai Demo:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
 
 ---
 
@@ -16,15 +16,17 @@
 
 ---
 
-## 2. Thành viên Nhóm & Phân công Trách nhiệm
+## 2. Phạm vi Công việc Triển khai Bản Demo (64 Tasks — 200 Story Points)
 
-| STT | Họ và tên | Vai trò & Phân hệ phụ trách chính | Tỷ trọng |
-| :-: | :--- | :--- | :---: |
-| 1 | **Vũ Anh Minh** | Trưởng nhóm — Kiến trúc Monorepo, `@csla/shared` DTOs, `api-service` Core, Auth JWT/RBAC, Observability API & Điều phối E2E | 20% |
-| 2 | **Nguyễn Trung Hiếu** | Luồng Hot Path (`alert-service`), Rule Engine trên RAM, Khử trùng lặp Redis `60s`, Telegram Bot / SMTP & API Sự cố/Quy tắc | 20% |
-| 3 | **Nguyễn Văn Nghiệp** | Luồng Cold Path (`log-worker-service`), Đa Parser, PII Masking, DLQ, Bulk Index ES, Chính sách ILM 4 tầng & Cron Báo cáo PDF/Excel | 20% |
-| 4 | **Dương Việt Nam** | CSDL PostgreSQL 16 (`Prisma` 6 bảng + Seed), API Tìm kiếm Log + Redis Cache `30s` & Giao diện `web-dashboard` 6 màn hình | 20% |
-| 5 | **La Văn Hiến** | Hạ tầng `Docker Compose` (~5GB RAM), Kafka KRaft, Fluent Bit Local Buffer, Nginx `:3000`, `log-generator` 100k/phút & Kiểm thử Chương 5 | 20% |
+Toàn bộ lộ trình triển khai mã nguồn và kiểm thử bản Demo do **La Văn Hiến** thực hiện, chia thành 4 phân hệ kỹ thuật qua **6 Sprints (10 Đợt DAG)**:
+
+| STT | Phân hệ kỹ thuật | Nội dung triển khai trọng tâm | Số Task | Story Point |
+| :-: | :--- | :--- | :---: | :---: |
+| 1 | **Infra & Testing** | Monorepo, `Docker Compose` (~5GB RAM), Kafka KRaft, Fluent Bit Local Buffer, Nginx `:3000`, `log-generator` 100k/phút & Kiểm thử tự động Chương 5 (`TC-F01..09`, `TC-NFR01..06`) | 18 | 49 |
+| 2 | **Stream & Worker** | `@csla/shared` (`dtos`, `PiiMasker`), Luồng Hot Path (`alert-service`, Redis Dedup `60s`, Telegram/SMTP) & Cold Path (`log-worker-service`, Đa Parser, DLQ, Bulk ES) | 18 | 59 |
+| 3 | **API & Storage** | `api-service`, PostgreSQL 16 (`Prisma` 6 bảng + Seed 3 vai trò RBAC), Auth JWT/RBAC, Search Cache `30s`, Cron Báo cáo PDF/Excel & Observability API | 19 | 65 |
+| 4 | **Web Dashboard** | Giao diện `React 18 + TailwindCSS + Recharts` gồm 6 màn hình chuẩn Bảng 3.12 và luồng điều tra sự cố `<= 3 clicks` | 9 | 27 |
+| | **TỔNG CỘNG** | **Thực hiện toàn trình End-to-End (La Văn Hiến)** | **64** | **200** |
 
 ---
 

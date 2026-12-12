@@ -1,6 +1,6 @@
 # Danh mục Vai trò, Epics, Quy tắc Kiến trúc & Product Backlog (CSLA)
 
-> Tài liệu tham chiếu tách trực tiếp từ 4 sheets: `User Roles`, `Epics`, `Business Rules` và `Product Backlog` của file Excel kế hoạch nhóm.
+> Tài liệu tham chiếu tách trực tiếp từ 4 sheets: `User Roles`, `Epics`, `Business Rules` và `Product Backlog` của file Excel kế hoạch triển khai Demo (Sinh viên thực hiện: **La Văn Hiến**).
 
 ## 1. Vai trò Hệ thống & Tác nhân (User Roles)
 
@@ -11,7 +11,7 @@
 | `VT-03` | **IT Manager (Quản lý CNTT)** | Đăng nhập Dashboard với vai trò Manager; xem danh sách sự cố tổng hợp (GET /api/v1/incidents); xem biểu đồ xu hướng lỗi, chỉ số cam kết SLA và tải báo cáo ngày PDF/Excel (GET /api/v1/reports/daily & export). | Bị chặn (HTTP 403 Forbidden) khi truy cập các API cấu hình quy tắc cảnh báo hệ thống, xem log chi tiết nhạy cảm hoặc can thiệp tham số hạ tầng Pipeline. |
 | `VT-04` | **Log Source & Agent (Cụm máy chủ nguồn / Fluent Bit & Log Generator)** | Đọc luồng file log / sinh sự kiện đa định dạng (Syslog, Nginx, JSON, Multiline Stack-trace); lưu tạm vào Local Disk Buffer (<= 500 MB) khi mất kết nối và truyền bù bất đồng bộ lên topic raw-logs. | Tuyệt đối không mở kết nối hay chạy truy vấn vào CSDL nghiệp vụ (0% query Operational DB); bị giới hạn cứng tài nguyên CPU <= 3%, RAM <= 150 MB. |
 | `VT-05` | **External Alert Channels (Telegram Bot API & Email SMTP)** | Tiếp nhận HTTPS POST từ TelegramChannel hoặc giao thức SMTP từ EmailChannel để hiển thị cảnh báo kèm mã lỗi, host, service, số lần lặp và liên kết Deep-link. | Được bảo vệ bởi khóa khử trùng lặp Redis (SET NX EX 60s) để không bị tràn giới hạn Rate Limit của Telegram API khi xảy ra bão lỗi. |
-| `VT-06` | **Project Team (Nhóm phát triển & Kiểm thử Demo - 5 thành viên)** | Phát triển 3 dịch vụ NestJS, React Web Dashboard, Fluent Bit/Kafka/Nginx/ES ILM config, công cụ log-generator và bộ script đo kiểm tự động Chương 5. | Tuân thủ giới hạn phần cứng máy Demo (~14 GB RAM -> giới hạn cụm container ~5 GB RAM) và phạm vi học phần KTV332. |
+| `VT-06` | **Developer / QA (Sinh viên thực hiện — La Văn Hiến)** | Phát triển 3 dịch vụ NestJS, React Web Dashboard, Fluent Bit/Kafka/Nginx/ES ILM config, công cụ log-generator và bộ script đo kiểm tự động Chương 5. | Tuân thủ giới hạn phần cứng máy Demo (~14 GB RAM -> giới hạn cụm container ~5 GB RAM) và phạm vi học phần KTV332. |
 
 ---
 

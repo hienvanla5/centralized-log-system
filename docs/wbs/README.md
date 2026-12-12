@@ -1,13 +1,12 @@
 # Thư viện Phân rã Công việc (WBS) & Lộ trình Thực thi với AI Agent
 
-Thư mục `docs/wbs/` chứa bản tách Markdown chuẩn hóa 100% từ file [Kế hoạch triển khai demo chương trình - CSLA.xlsx](../K%E1%BA%BF%20ho%E1%BA%A1ch%20tri%E1%BB%83n%20khai%20demo%20ch%C6%B0%C6%A1ng%20tr%C3%ACnh%20-%20CSLA.xlsx), được thiết kế để các Coding Agent đọc hiểu ngữ cảnh tức thì mà không cần đọc toàn bộ file nhị phân `.xlsx` hay `.docx`.
+Thư mục `docs/wbs/` chứa bản tách Markdown chuẩn hóa 100% từ file [Kế hoạch triển khai demo chương trình - CSLA.xlsx](../K%E1%BA%BF%20ho%E1%BA%A1ch%20tri%E1%BB%83n%20khai%20demo%20ch%C6%B0%C6%A1ng%20tr%C3%ACnh%20-%20CSLA.xlsx) (Sinh viên thực hiện: **La Văn Hiến**), giúp Coding Agent đọc hiểu ngữ cảnh tức thì mà không cần phân tích file nhị phân `.xlsx` hay `.docx`.
 
 ## Cấu trúc Tài liệu trong `docs/wbs/`
 
 | File Markdown | Nội dung & Mục đích sử dụng |
 | :--- | :--- |
 | [ROADMAP.md](./ROADMAP.md) | **Tài liệu quan trọng nhất khi lập trình:** Đồ thị phụ thuộc (DAG) chia 64 tasks thành **10 Đợt thực thi (Wave 0 → Wave 9)** kèm cổng kiểm chứng. |
-| [team-assignments.md](./team-assignments.md) | Sổ tay lộ trình cá nhân của từng thành viên trong nhóm 5 người (mỗi người đúng **40 SP = 20.0%**), đặc biệt chi tiết cho phần Chương 5 của **La Văn Hiến**. |
 | [tasks-infra-testing.md](./tasks-infra-testing.md) | Đặc tả 18 tasks (`INF-001` → `INF-018`, 49 SP): Monorepo, Docker Compose ~5GB RAM, Kafka KRaft, Fluent Bit, Nginx, `log-generator` & Kiểm thử Chương 5. |
 | [tasks-stream-worker.md](./tasks-stream-worker.md) | Đặc tả 18 tasks (`STR-001` → `STR-018`, 59 SP): `@csla/shared`, Hot Path (`alert-service`, Redis Dedup 60s, Telegram/SMTP) & Cold Path (`log-worker-service`, Parser, PII, DLQ, Bulk ES). |
 | [tasks-api-storage.md](./tasks-api-storage.md) | Đặc tả 19 tasks (`API-001` → `API-019`, 65 SP): `api-service`, Prisma 6 bảng + Seed, Auth JWT/RBAC, Search Cache 30s, Cron Báo cáo PDF/Excel & Observability API. |
@@ -17,13 +16,11 @@ Thư mục `docs/wbs/` chứa bản tách Markdown chuẩn hóa 100% từ file [
 
 ## Cách Giao Việc Cho Agent Đúng Lộ Trình
 
-Bạn chỉ cần gõ ngắn gọn một trong các mẫu lệnh sau, Agent sẽ tự động kích hoạt skill `execute-wbs-task`, kiểm tra [STATE.md](../../STATE.md) và thực thi đúng thứ tự phụ thuộc:
+Bạn chỉ cần nhắn ngắn gọn một trong các mẫu lệnh sau, Agent sẽ tự động kích hoạt skill `execute-wbs-task`, kiểm tra [STATE.md](../../STATE.md) và thực thi đúng thứ tự phụ thuộc:
 
 1. **Thực hiện 1 task cụ thể theo mã:**
-   > `"Thực hiện task INF-002"` hoặc `"Triển khai task INF-003 theo lộ trình"`
-2. **Thực hiện tuần tự phần việc của La Văn Hiến theo đợt:**
-   > `"Thực hiện các task của La Văn Hiến ở Đợt 2 (INF-003, INF-004, INF-005, INF-006)"`
-3. **Thực hiện trọn vẹn một Đợt (Wave) hoặc Sprint:**
-   > `"Hãy hoàn thành toàn bộ Đợt 1 trong STATE.md"`
-4. **Đồng bộ trạng thái từ `STATE.md` ngược lại vào file Excel nhóm:**
+   > `"Thực hiện task INF-002"` hoặc `"Triển khai task tiếp theo trong STATE.md"`
+2. **Thực hiện trọn vẹn một Đợt (Wave) hoặc Sprint:**
+   > `"Hãy hoàn thành toàn bộ Đợt 1 và Đợt 2 trong STATE.md"`
+3. **Đồng bộ trạng thái từ `STATE.md` ngược lại vào file Excel:**
    > `"Đồng bộ trạng thái STATE.md sang file Excel kế hoạch"`

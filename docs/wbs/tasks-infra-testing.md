@@ -1,38 +1,38 @@
 # Phân hệ Hạ tầng, Log Generator & Kiểm thử Chương 5 (`INF-001` → `INF-018`)
 
 > Nguồn đồng bộ 1:1 từ sheet **`Tasks - Infra & Testing`** trong file `docs/Kế hoạch triển khai demo chương trình - CSLA.xlsx`.
-> Tổng khối lượng phân hệ: **18 Tasks** — **49 Story Points**.
+> Người thực hiện: **La Văn Hiến** | Tổng khối lượng phân hệ: **18 Tasks** — **49 Story Points**.
 
 ## Bảng Tổng hợp Nhanh
 
 | Mã Task | Đợt (Wave) | Sprint | Tên công việc | Phụ trách | Ưu tiên | SP | Phụ thuộc | Trạng thái |
-| :---: | :---: | :---: | :--- | :--- | :---: | :-: | :--- | :---: |
-| `INF-001` | Đợt 0 | Sprint 1 | Chuẩn hóa cấu hình hạ tầng Demo Docker Compose (Bảng 3.8) & thiết kế ma trận 15 kịch bản kiểm thử Chương 5 | **La Văn Hiến** | Bắt buộc | 2 | Không | Hoàn thành |
-| `INF-002` | Đợt 1 | Sprint 2 | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | **Vũ Anh Minh** | Bắt buộc | 3 | `API-001`, `INF-001` | Chưa thực hiện |
-| `INF-003` | Đợt 2 | Sprint 2 | Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB) | **La Văn Hiến** | Bắt buộc | 3 | `INF-001`, `INF-002` | Chưa thực hiện |
-| `INF-004` | Đợt 2 | Sprint 2 | Cấu hình Apache Kafka 3.7 chế độ KRaft (không ZooKeeper), dual-listener (9092/29092) & khởi tạo topics | **La Văn Hiến** | Bắt buộc | 3 | `INF-003` | Chưa thực hiện |
-| `INF-005` | Đợt 2 | Sprint 2 | Cấu hình containers Elasticsearch 8.x (Heap 1GB), PostgreSQL 16, Redis 7 kèm volumes & tệp .env.example | **La Văn Hiến** | Bắt buộc | 3 | `INF-003` | Chưa thực hiện |
-| `INF-006` | Đợt 2 | Sprint 2 | Cấu hình Fluent Bit (fluent-bit.conf, parsers.conf) bật đệm đĩa cục bộ <= 500 MB & giới hạn RAM <= 150 MB | **La Văn Hiến** | Bắt buộc | 3 | `INF-004` | Chưa thực hiện |
-| `INF-007` | Đợt 2 | Sprint 2 | Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-* | **Nguyễn Văn Nghiệp** | Bắt buộc | 3 | `INF-005`, `STR-012` | Chưa thực hiện |
-| `INF-008` | Đợt 4 | Sprint 3 | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | **La Văn Hiến** | Bắt buộc | 3 | `STR-001`, `INF-004` | Chưa thực hiện |
-| `INF-009` | Đợt 4 | Sprint 3 | Hiện thực chế độ bắn bão log tốc độ cao (--rate=100000) dùng Kafka batching & khóa phân vùng service:host | **La Văn Hiến** | Bắt buộc | 3 | `INF-008` | Chưa thực hiện |
-| `INF-010` | Đợt 4 | Sprint 3 | Bổ sung các cờ kịch bản kiểm thử chuyên biệt: --fatal-burst, --pii-sample, --malformed-rate & --mode=file | **La Văn Hiến** | Bắt buộc | 2 | `INF-006`, `INF-009` | Chưa thực hiện |
-| `INF-011` | Đợt 8 | Sprint 5 | Cấu hình Nginx Reverse Proxy (infra/nginx/nginx.conf) mở cổng :3000 & thiết lập Rate Limiting | **La Văn Hiến** | Bắt buộc | 3 | `API-018`, `WEB-007`, `WEB-008`, `WEB-009` | Chưa thực hiện |
-| `INF-012` | Đợt 8 | Sprint 5 | Viết Dockerfiles multi-stage (Node 20 Alpine) tối ưu kích thước image cho 3 dịch vụ NestJS, Web & Generator | **La Văn Hiến** | Bắt buộc | 2 | `INF-011`, `INF-010` | Chưa thực hiện |
-| `INF-013` | Đợt 9 | Sprint 6 | Viết script kiểm thử tự động 9 kịch bản chức năng Bảng 5.1 (TC-F01 đến TC-F09) | **La Văn Hiến** | Bắt buộc | 3 | `STR-011`, `STR-018`, `API-019` | Chưa thực hiện |
-| `INF-014` | Đợt 9 | Sprint 6 | Thực thi đo đạc hiệu năng độ trễ cảnh báo <= 30s (TC-NFR01) & chịu tải 100k/phút + Failover <= 15s (TC-NFR02) | **La Văn Hiến** | Bắt buộc | 3 | `INF-013` | Chưa thực hiện |
-| `INF-015` | Đợt 9 | Sprint 6 | Đo cô lập tài nguyên Agent/DB (TC-NFR03), tải 50 tìm kiếm đồng thời p95 <= 3s (TC-NFR04) & 100% DLQ (TC-NFR05) | **La Văn Hiến** | Bắt buộc | 3 | `INF-013` | Chưa thực hiện |
-| `INF-016` | Đợt 9 | Sprint 6 | Kiểm chứng tỷ lệ nén ILM >= 60%, Hot-reload 0s downtime, 100% PII masked (TC-NFR06) & xuất báo cáo số liệu | **La Văn Hiến** | Bắt buộc | 2 | `INF-014`, `INF-015` | Chưa thực hiện |
-| `INF-017` | Đợt 9 | Sprint 6 | Chụp bộ ảnh minh chứng Hình 5.1 – 5.4 và điền toàn bộ số đo thực tế vào Bảng 5.1, Bảng 5.2 & Phụ lục D | **La Văn Hiến** | Bắt buộc | 2 | `INF-016` | Chưa thực hiện |
-| `INF-018` | Đợt 9 | Sprint 6 | Điều phối chạy tích hợp End-to-End toàn nhóm, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo | **Vũ Anh Minh** | Bắt buộc | 3 | `INF-017` | Chưa thực hiện |
+| :---: | :---: | :---: | :--- | :---: | :---: | :-: | :--- | :---: |
+| `INF-001` | Đợt 0 | Sprint 1 | Chuẩn hóa cấu hình hạ tầng Demo Docker Compose (Bảng 3.8) & thiết kế ma trận 15 kịch bản kiểm thử Chương 5 | La Văn Hiến | Bắt buộc | 2 | Không | Hoàn thành |
+| `INF-002` | Đợt 1 | Sprint 2 | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | La Văn Hiến | Bắt buộc | 3 | `API-001`, `INF-001` | Chưa thực hiện |
+| `INF-003` | Đợt 2 | Sprint 2 | Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB) | La Văn Hiến | Bắt buộc | 3 | `INF-001`, `INF-002` | Chưa thực hiện |
+| `INF-004` | Đợt 2 | Sprint 2 | Cấu hình Apache Kafka 3.7 chế độ KRaft (không ZooKeeper), dual-listener (9092/29092) & khởi tạo topics | La Văn Hiến | Bắt buộc | 3 | `INF-003` | Chưa thực hiện |
+| `INF-005` | Đợt 2 | Sprint 2 | Cấu hình containers Elasticsearch 8.x (Heap 1GB), PostgreSQL 16, Redis 7 kèm volumes & tệp .env.example | La Văn Hiến | Bắt buộc | 3 | `INF-003` | Chưa thực hiện |
+| `INF-006` | Đợt 2 | Sprint 2 | Cấu hình Fluent Bit (fluent-bit.conf, parsers.conf) bật đệm đĩa cục bộ <= 500 MB & giới hạn RAM <= 150 MB | La Văn Hiến | Bắt buộc | 3 | `INF-004` | Chưa thực hiện |
+| `INF-007` | Đợt 2 | Sprint 2 | Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-* | La Văn Hiến | Bắt buộc | 3 | `INF-005`, `STR-012` | Chưa thực hiện |
+| `INF-008` | Đợt 4 | Sprint 3 | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | La Văn Hiến | Bắt buộc | 3 | `STR-001`, `INF-004` | Chưa thực hiện |
+| `INF-009` | Đợt 4 | Sprint 3 | Hiện thực chế độ bắn bão log tốc độ cao (--rate=100000) dùng Kafka batching & khóa phân vùng service:host | La Văn Hiến | Bắt buộc | 3 | `INF-008` | Chưa thực hiện |
+| `INF-010` | Đợt 4 | Sprint 3 | Bổ sung các cờ kịch bản kiểm thử chuyên biệt: --fatal-burst, --pii-sample, --malformed-rate & --mode=file | La Văn Hiến | Bắt buộc | 2 | `INF-006`, `INF-009` | Chưa thực hiện |
+| `INF-011` | Đợt 8 | Sprint 5 | Cấu hình Nginx Reverse Proxy (infra/nginx/nginx.conf) mở cổng :3000 & thiết lập Rate Limiting | La Văn Hiến | Bắt buộc | 3 | `API-018`, `WEB-007`, `WEB-008`, `WEB-009` | Chưa thực hiện |
+| `INF-012` | Đợt 8 | Sprint 5 | Viết Dockerfiles multi-stage (Node 20 Alpine) tối ưu kích thước image cho 3 dịch vụ NestJS, Web & Generator | La Văn Hiến | Bắt buộc | 2 | `INF-011`, `INF-010` | Chưa thực hiện |
+| `INF-013` | Đợt 9 | Sprint 6 | Viết script kiểm thử tự động 9 kịch bản chức năng Bảng 5.1 (TC-F01 đến TC-F09) | La Văn Hiến | Bắt buộc | 3 | `STR-011`, `STR-018`, `API-019` | Chưa thực hiện |
+| `INF-014` | Đợt 9 | Sprint 6 | Thực thi đo đạc hiệu năng độ trễ cảnh báo <= 30s (TC-NFR01) & chịu tải 100k/phút + Failover <= 15s (TC-NFR02) | La Văn Hiến | Bắt buộc | 3 | `INF-013` | Chưa thực hiện |
+| `INF-015` | Đợt 9 | Sprint 6 | Đo cô lập tài nguyên Agent/DB (TC-NFR03), tải 50 tìm kiếm đồng thời p95 <= 3s (TC-NFR04) & 100% DLQ (TC-NFR05) | La Văn Hiến | Bắt buộc | 3 | `INF-013` | Chưa thực hiện |
+| `INF-016` | Đợt 9 | Sprint 6 | Kiểm chứng tỷ lệ nén ILM >= 60%, Hot-reload 0s downtime, 100% PII masked (TC-NFR06) & xuất báo cáo số liệu | La Văn Hiến | Bắt buộc | 2 | `INF-014`, `INF-015` | Chưa thực hiện |
+| `INF-017` | Đợt 9 | Sprint 6 | Chụp bộ ảnh minh chứng Hình 5.1 – 5.4 và điền toàn bộ số đo thực tế vào Bảng 5.1, Bảng 5.2 & Phụ lục D | La Văn Hiến | Bắt buộc | 2 | `INF-016` | Chưa thực hiện |
+| `INF-018` | Đợt 9 | Sprint 6 | Chạy tích hợp End-to-End toàn hệ thống, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo | La Văn Hiến | Bắt buộc | 3 | `INF-017` | Chưa thực hiện |
 
 ---
 
-## Đặc tả Chi tiết Từng Công việc ( Phục vụ Giao việc cho Agent )
+## Đặc tả Chi tiết Từng Công việc (Phục vụ Giao việc cho Agent)
 
 ### `INF-001` — Chuẩn hóa cấu hình hạ tầng Demo Docker Compose (Bảng 3.8) & thiết kế ma trận 15 kịch bản kiểm thử Chương 5
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Đặc tả Hạ tầng & Kiểm thử | **Loại công việc:** Thiết kế & Kiểm thử
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 1` (`Đợt 0`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 1` (`Đợt 0`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** Mục 3.4.5, Chương 5 (Bảng 5.1, 5.2)
 - **Task tiên quyết (Depends on):** Không (có thể thực hiện độc lập)
 - **Mở khóa cho (Unlocks):** `INF-002`, `INF-003`
@@ -43,18 +43,18 @@
 
 ### `INF-002` — Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md)
 - **User Story:** `CSLA-01-US-001` | **Mô-đun:** Khung Monorepo Gốc | **Loại công việc:** Kiến trúc & Khung dự án
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 2` (`Đợt 1`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 1`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** Mục 3.2.1, Mục 3.4.3a, Phụ lục B
 - **Task tiên quyết (Depends on):** `API-001`, `INF-001`
 - **Mở khóa cho (Unlocks):** `INF-003`, `STR-001`, `WEB-002`
 - **Tệp mục tiêu dự kiến:** `package.json`, `tsconfig.base.json`, `.gitignore`, `README.md`
 - **Kết quả kỳ vọng (Definition of Done):** Thiết lập workspaces kết nối shared/ và 5 ứng dụng trong apps/, cấu hình script chạy nhanh khớp Phụ lục B
 - **Cổng kiểm chứng (Verification Gate):** `npm install && npx tsc --version`
-- **Ghi chú:** Nền tảng chung để cả nhóm phát triển song song
+- **Ghi chú:** Nền tảng gốc của Monorepo dùng chung cho toàn hệ thống
 
 ### `INF-003` — Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB)
 - **User Story:** `CSLA-01-US-002` | **Mô-đun:** Hạ tầng Docker Compose | **Loại công việc:** Triển khai & Đóng gói
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** NFR-05; Bảng 3.8, Mục 5.1.1
 - **Task tiên quyết (Depends on):** `INF-001`, `INF-002`
 - **Mở khóa cho (Unlocks):** `INF-004`, `INF-005`
@@ -65,7 +65,7 @@
 
 ### `INF-004` — Cấu hình Apache Kafka 3.7 chế độ KRaft (không ZooKeeper), dual-listener (9092/29092) & khởi tạo topics
 - **User Story:** `CSLA-01-US-002` | **Mô-đun:** Message Broker Kafka KRaft | **Loại công việc:** Hạ tầng Message Broker
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-01, NFR-02, ADR-02; Bảng 3.8
 - **Task tiên quyết (Depends on):** `INF-003`
 - **Mở khóa cho (Unlocks):** `INF-006`, `INF-008`, `STR-004`, `STR-014`
@@ -76,7 +76,7 @@
 
 ### `INF-005` — Cấu hình containers Elasticsearch 8.x (Heap 1GB), PostgreSQL 16, Redis 7 kèm volumes & tệp .env.example
 - **User Story:** `CSLA-01-US-002` | **Mô-đun:** Hạ tầng Lưu trữ & Biến môi trường | **Loại công việc:** Triển khai & Đóng gói
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** ADR-03, ADR-04; Bảng 3.8, Phụ lục B
 - **Task tiên quyết (Depends on):** `INF-003`
 - **Mở khóa cho (Unlocks):** `INF-007`, `API-002`
@@ -87,7 +87,7 @@
 
 ### `INF-006` — Cấu hình Fluent Bit (fluent-bit.conf, parsers.conf) bật đệm đĩa cục bộ <= 500 MB & giới hạn RAM <= 150 MB
 - **User Story:** `CSLA-02-US-001` | **Mô-đun:** Thu thập Log (Fluent Bit) | **Loại công việc:** Hạ tầng Thu thập Log
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-01, NFR-03; TC-F01, TC-NFR03
 - **Task tiên quyết (Depends on):** `INF-004`
 - **Mở khóa cho (Unlocks):** `INF-010`
@@ -98,7 +98,7 @@
 
 ### `INF-007` — Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-*
 - **User Story:** `CSLA-05-US-002` | **Mô-đun:** Tự động hóa Vòng đời ILM | **Loại công việc:** Cấu hình Kho Log & ILM
-- **Người phụ trách:** **Nguyễn Văn Nghiệp** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 2` (`Đợt 2`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-05, NFR-04, NFR-07; Bảng 3.10, 3.11
 - **Task tiên quyết (Depends on):** `INF-005`, `STR-012`
 - **Mở khóa cho (Unlocks):** `STR-017`, `API-015`
@@ -109,7 +109,7 @@
 
 ### `INF-008` — Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập
 - **User Story:** `CSLA-02-US-002` | **Mô-đun:** Công cụ Sinh tải (Log Generator) | **Loại công việc:** Công cụ Giả lập Tải
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 3` (`Đợt 4`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 3` (`Đợt 4`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** FR-01, FR-02; Mục 3.4.3a, Mục 5.1.1
 - **Task tiên quyết (Depends on):** `STR-001`, `INF-004`
 - **Mở khóa cho (Unlocks):** `INF-009`
@@ -120,7 +120,7 @@
 
 ### `INF-009` — Hiện thực chế độ bắn bão log tốc độ cao (--rate=100000) dùng Kafka batching & khóa phân vùng service:host
 - **User Story:** `CSLA-02-US-002` | **Mô-đun:** Công cụ Sinh tải (Log Generator) | **Loại công việc:** Công cụ Giả lập Tải
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 3` (`Đợt 4`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 3` (`Đợt 4`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** NFR-02, NFR-05, QAS-02, R2; Phụ lục B
 - **Task tiên quyết (Depends on):** `INF-008`
 - **Mở khóa cho (Unlocks):** `INF-010`
@@ -131,7 +131,7 @@
 
 ### `INF-010` — Bổ sung các cờ kịch bản kiểm thử chuyên biệt: --fatal-burst, --pii-sample, --malformed-rate & --mode=file
 - **User Story:** `CSLA-02-US-002` | **Mô-đun:** Công cụ Sinh tải (Log Generator) | **Loại công việc:** Công cụ Giả lập Tải
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 3` (`Đợt 4`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 3` (`Đợt 4`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** Bảng 5.1, Bảng 5.2, Phụ lục B
 - **Task tiên quyết (Depends on):** `INF-006`, `INF-009`
 - **Mở khóa cho (Unlocks):** `INF-012`
@@ -142,7 +142,7 @@
 
 ### `INF-011` — Cấu hình Nginx Reverse Proxy (infra/nginx/nginx.conf) mở cổng :3000 & thiết lập Rate Limiting
 - **User Story:** `CSLA-06-US-003` | **Mô-đun:** Cổng Giao tiếp Nginx Proxy | **Loại công việc:** Hạ tầng Mạng & Bảo mật
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 8`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 8`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** NFR-08; Bảng 3.5, Bảng 3.6, Phụ lục B
 - **Task tiên quyết (Depends on):** `API-018`, `WEB-007`, `WEB-008`, `WEB-009`
 - **Mở khóa cho (Unlocks):** `INF-012`
@@ -153,7 +153,7 @@
 
 ### `INF-012` — Viết Dockerfiles multi-stage (Node 20 Alpine) tối ưu kích thước image cho 3 dịch vụ NestJS, Web & Generator
 - **User Story:** `CSLA-06-US-003` | **Mô-đun:** Đóng gói Container Ứng dụng | **Loại công việc:** Triển khai & Đóng gói
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 8`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 5` (`Đợt 8`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** NFR-05; Bảng 3.5, Mục 5.1.1
 - **Task tiên quyết (Depends on):** `INF-011`, `INF-010`
 - **Mở khóa cho (Unlocks):** `STR-011`, `STR-018`, `API-019`
@@ -164,7 +164,7 @@
 
 ### `INF-013` — Viết script kiểm thử tự động 9 kịch bản chức năng Bảng 5.1 (TC-F01 đến TC-F09)
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Kiểm thử Tự động Chương 5 | **Loại công việc:** Kiểm thử & Đo đạc
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** Mục 5.2.1 (Bảng 5.1: TC-F01..TC-F09)
 - **Task tiên quyết (Depends on):** `STR-011`, `STR-018`, `API-019`
 - **Mở khóa cho (Unlocks):** `INF-014`, `INF-015`
@@ -175,7 +175,7 @@
 
 ### `INF-014` — Thực thi đo đạc hiệu năng độ trễ cảnh báo <= 30s (TC-NFR01) & chịu tải 100k/phút + Failover <= 15s (TC-NFR02)
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Kiểm thử Tự động Chương 5 | **Loại công việc:** Kiểm thử Hiệu năng & Chịu lỗi
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** Mục 5.2.2 (Bảng 5.2: TC-NFR01, TC-NFR02)
 - **Task tiên quyết (Depends on):** `INF-013`
 - **Mở khóa cho (Unlocks):** `INF-016`
@@ -186,7 +186,7 @@
 
 ### `INF-015` — Đo cô lập tài nguyên Agent/DB (TC-NFR03), tải 50 tìm kiếm đồng thời p95 <= 3s (TC-NFR04) & 100% DLQ (TC-NFR05)
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Kiểm thử Tự động Chương 5 | **Loại công việc:** Kiểm thử Hiệu năng & Observability
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** Mục 5.2.2 (Bảng 5.2: TC-NFR03..TC-NFR05)
 - **Task tiên quyết (Depends on):** `INF-013`
 - **Mở khóa cho (Unlocks):** `INF-016`
@@ -197,7 +197,7 @@
 
 ### `INF-016` — Kiểm chứng tỷ lệ nén ILM >= 60%, Hot-reload 0s downtime, 100% PII masked (TC-NFR06) & xuất báo cáo số liệu
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Kiểm thử Tự động Chương 5 | **Loại công việc:** Kiểm thử Bảo mật & Vòng đời
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** Mục 5.2.2 (Bảng 5.2: TC-NFR06)
 - **Task tiên quyết (Depends on):** `INF-014`, `INF-015`
 - **Mở khóa cho (Unlocks):** `INF-017`
@@ -208,7 +208,7 @@
 
 ### `INF-017` — Chụp bộ ảnh minh chứng Hình 5.1 – 5.4 và điền toàn bộ số đo thực tế vào Bảng 5.1, Bảng 5.2 & Phụ lục D
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Nghiệm thu & Tài liệu Chương 5 | **Loại công việc:** Viết tài liệu & Minh chứng
-- **Người phụ trách:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `2`
 - **Ánh xạ Báo cáo:** Mục 5.1.3, Mục 5.2, Phụ lục B, Phụ lục D
 - **Task tiên quyết (Depends on):** `INF-016`
 - **Mở khóa cho (Unlocks):** `INF-018`
@@ -217,13 +217,13 @@
 - **Cổng kiểm chứng (Verification Gate):** `Hoàn tất chụp Hình 5.1–5.4 và điền số liệu Bảng 5.1, 5.2, Phụ lục D`
 - **Ghi chú:** Đầu ra hoàn chỉnh phần trách nhiệm của La Văn Hiến
 
-### `INF-018` — Điều phối chạy tích hợp End-to-End toàn nhóm, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo
+### `INF-018` — Chạy tích hợp End-to-End toàn hệ thống, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo
 - **User Story:** `CSLA-09-US-003` | **Mô-đun:** Tích hợp & Diễn tập Bảo vệ | **Loại công việc:** Quản lý & Nghiệm thu
-- **Người phụ trách:** **Vũ Anh Minh** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
+- **Người thực hiện:** **La Văn Hiến** | **Giai đoạn:** `Sprint 6` (`Đợt 9`) | **Độ ưu tiên:** `Bắt buộc` | **Story Point:** `3`
 - **Ánh xạ Báo cáo:** Chương 4 (Bảng 4.2a–4.2e), Chương 5
 - **Task tiên quyết (Depends on):** `INF-017`
 - **Mở khóa cho (Unlocks):** Điểm cuối nhánh / Nghiệm thu
 - **Tệp mục tiêu dự kiến:** `README.md`, `STATE.md`
-- **Kết quả kỳ vọng (Definition of Done):** Cả 5 thành viên chạy thông suốt luồng Demo từ bắn bão log -> cảnh báo Telegram -> điều tra <= 3 clicks -> xuất báo cáo
+- **Kết quả kỳ vọng (Definition of Done):** Chạy thông suốt toàn trình từ bắn bão log -> cảnh báo Telegram -> điều tra <= 3 clicks -> xuất báo cáo PDF/Excel
 - **Cổng kiểm chứng (Verification Gate):** `100% (64/64) tasks Hoàn thành, sẵn sàng bảo vệ học phần`
-- **Ghi chú:** Trưởng nhóm chủ trì rà soát tổng thể trước bảo vệ
+- **Ghi chú:** Rà soát tổng thể toàn bộ pipeline trước khi bảo vệ học phần

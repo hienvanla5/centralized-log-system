@@ -1,24 +1,24 @@
 # STATE.md — Bảng Điều Khiển Trạng Thái Lộ Trình Triển Khai Demo CSLA
 
-> **Vai trò của file này:** Là nguồn sự thật duy nhất (Single Source of Truth) kiểm soát tiến độ thi công mã nguồn giữa Người dùng và Coding Agent.
+> **Vai trò của file này:** Là nguồn sự thật duy nhất (Single Source of Truth) kiểm soát tiến độ thi công mã nguồn giữa **La Văn Hiến** và Coding Agent.
 > **Quy tắc bắt buộc cho Agent:** Trước khi code bất kỳ task nào, phải đọc file này để kiểm tra task tiên quyết (`Depends on`). Khi bắt đầu một task, đổi trạng thái sang `[-] Đang thực hiện`; sau khi chạy PASS cổng kiểm chứng, đổi sang `[x] Hoàn thành`, cập nhật bảng tiến độ và chạy script đồng bộ Excel.
 
 ## 1. Trạng thái Hiện tại (Current Snapshot)
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
+- **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
 - **Giai đoạn đang mở:** `Đợt 1 (Sprint 2A — Nền tảng gốc)`
 - **Tổng tiến độ:** **`5 / 64 Tasks`** (`7.8%`) | **`10 / 200 Story Points`** (`5.0%`)
-- **Cập nhật lần cuối:** `2026-12-12 17:04`
+- **Cập nhật lần cuối:** `2026-12-12 18:15`
 
-### Tiến độ theo 5 Thành viên Nhóm
+### Tiến độ theo 4 Phân hệ Kỹ thuật
 
-| Thành viên | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tỷ trọng nhóm |
+| Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Vũ Anh Minh** | 12 | 1 | 0 | 11 | `2 / 40 SP` | 20.0% |
-| **Nguyễn Trung Hiếu** | 12 | 1 | 0 | 11 | `2 / 40 SP` | 20.0% |
-| **Nguyễn Văn Nghiệp** | 12 | 1 | 0 | 11 | `2 / 40 SP` | 20.0% |
-| **Dương Việt Nam** | 13 | 1 | 0 | 12 | `2 / 40 SP` | 20.0% |
-| **La Văn Hiến** | 15 | 1 | 0 | 14 | `2 / 40 SP` | 20.0% |
+| **Tasks - Infra & Testing** | 18 | 1 | 0 | 17 | `2 / 49 SP` | 5.6% |
+| **Tasks - Stream & Worker** | 18 | 2 | 0 | 16 | `4 / 59 SP` | 11.1% |
+| **Tasks - API & Storage** | 19 | 1 | 0 | 18 | `2 / 65 SP` | 5.3% |
+| **Tasks - Web Dashboard** | 9 | 1 | 0 | 8 | `2 / 27 SP` | 11.1% |
 
 ---
 
@@ -27,8 +27,8 @@
 Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** và có thể giao cho Agent thực hiện ngay lập tức:
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
-| :---: | :-: | :--- | :--- | :-: | :--- |
-| **`INF-002`** | Đợt 1 | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | Vũ Anh Minh | 3 | `STR-001`, `INF-003`, `WEB-002` |
+| :---: | :-: | :--- | :---: | :-: | :--- |
+| **`INF-002`** | Đợt 1 | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | La Văn Hiến | 3 | `STR-001`, `INF-003`, `WEB-002` |
 
 ---
 
@@ -43,17 +43,17 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 *Chuẩn hóa đặc tả kiến trúc, CSDL, giao diện & ma trận kiểm thử từ Báo cáo*
 
 - [x] **INF-001** | Chuẩn hóa cấu hình hạ tầng Demo Docker Compose (Bảng 3.8) & thiết kế ma trận 15 kịch bản kiểm thử Chương 5 | `SP:2` | `Owner:La Văn Hiến` | `Deps:None`
-- [x] **STR-002** | Đặc tả quy trình phát hiện sự cố tức thời Hot Path (<= 30s), khử trùng lặp Redis & thông báo Telegram | `SP:2` | `Owner:Nguyễn Trung Hiếu` | `Deps:None`
-- [x] **STR-012** | Đặc tả hệ thống FR/NFR, Cây giá trị Utility Tree, 5 kịch bản QAS và quy tắc chuẩn hóa/vòng đời dữ liệu Cold Path | `SP:2` | `Owner:Nguyễn Văn Nghiệp` | `Deps:None`
-- [x] **API-001** | Thiết kế kiến trúc kết hợp EDA & Microservices, mô hình 4+1 Views, đánh giá ATAM & đặc tả 8 API cốt lõi | `SP:2` | `Owner:Vũ Anh Minh` | `Deps:None`
-- [x] **WEB-001** | Thiết kế lược đồ CSDL (Bảng 3.9, 3.10), nguyên lý SOLID/GoF Patterns & đặc tả 6 màn hình Web Dashboard (Bảng 3.12) | `SP:2` | `Owner:Dương Việt Nam` | `Deps:None`
+- [x] **STR-002** | Đặc tả quy trình phát hiện sự cố tức thời Hot Path (<= 30s), khử trùng lặp Redis & thông báo Telegram | `SP:2` | `Owner:La Văn Hiến` | `Deps:None`
+- [x] **STR-012** | Đặc tả hệ thống FR/NFR, Cây giá trị Utility Tree, 5 kịch bản QAS và quy tắc chuẩn hóa/vòng đời dữ liệu Cold Path | `SP:2` | `Owner:La Văn Hiến` | `Deps:None`
+- [x] **API-001** | Thiết kế kiến trúc kết hợp EDA & Microservices, mô hình 4+1 Views, đánh giá ATAM & đặc tả 8 API cốt lõi | `SP:2` | `Owner:La Văn Hiến` | `Deps:None`
+- [x] **WEB-001** | Thiết kế lược đồ CSDL (Bảng 3.9, 3.10), nguyên lý SOLID/GoF Patterns & đặc tả 6 màn hình Web Dashboard (Bảng 3.12) | `SP:2` | `Owner:La Văn Hiến` | `Deps:None`
 
 ### Đợt 1 (Sprint 2A — Nền tảng gốc)
 *Khởi tạo Monorepo TypeScript & gói dùng chung @csla/shared (DTOs + PII Masking)*
 
-- [ ] **INF-002** | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | `SP:3` | `Owner:Vũ Anh Minh` | `Deps:API-001, INF-001`
-- [ ] **STR-001** | Xây dựng gói shared/dtos định nghĩa RawLogEvent, NormalizedLogDocument (Bảng 3.10) & hằng số Kafka Topics | `SP:3` | `Owner:Vũ Anh Minh` | `Deps:INF-002, STR-012`
-- [ ] **STR-013** | Xây dựng PiiMasker trong shared/masking dùng Regex tuyến tính che 100% password, token, email, SĐT thành *** | `SP:3` | `Owner:Nguyễn Văn Nghiệp` | `Deps:STR-001`
+- [ ] **INF-002** | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-001, INF-001`
+- [ ] **STR-001** | Xây dựng gói shared/dtos định nghĩa RawLogEvent, NormalizedLogDocument (Bảng 3.10) & hằng số Kafka Topics | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-002, STR-012`
+- [ ] **STR-013** | Xây dựng PiiMasker trong shared/masking dùng Regex tuyến tính che 100% password, token, email, SĐT thành *** | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001`
 
 ### Đợt 2 (Sprint 2B — Hạ tầng Docker)
 *Dựng Docker Compose (~5GB RAM), Kafka KRaft, ES 8.x + ILM, Postgres 16, Redis 7 & Fluent Bit*
@@ -62,15 +62,15 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 - [ ] **INF-004** | Cấu hình Apache Kafka 3.7 chế độ KRaft (không ZooKeeper), dual-listener (9092/29092) & khởi tạo topics | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-003`
 - [ ] **INF-005** | Cấu hình containers Elasticsearch 8.x (Heap 1GB), PostgreSQL 16, Redis 7 kèm volumes & tệp .env.example | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-003`
 - [ ] **INF-006** | Cấu hình Fluent Bit (fluent-bit.conf, parsers.conf) bật đệm đĩa cục bộ <= 500 MB & giới hạn RAM <= 150 MB | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-004`
-- [ ] **INF-007** | Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-* | `SP:3` | `Owner:Nguyễn Văn Nghiệp` | `Deps:INF-005, STR-012`
+- [ ] **INF-007** | Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-* | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-005, STR-012`
 
 ### Đợt 3 (Sprint 2C — Khung App & CSDL)
 *Khởi tạo khung api-service, Prisma 6 bảng + Seed 3 vai trò RBAC & khung web-dashboard*
 
-- [ ] **API-002** | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | `SP:3` | `Owner:Vũ Anh Minh` | `Deps:STR-001, INF-005`
-- [ ] **API-003** | Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs) | `SP:4` | `Owner:Dương Việt Nam` | `Deps:API-002, WEB-001`
-- [ ] **API-004** | Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định | `SP:2` | `Owner:Dương Việt Nam` | `Deps:API-003`
-- [ ] **WEB-002** | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | `SP:3` | `Owner:Dương Việt Nam` | `Deps:INF-002, WEB-001`
+- [ ] **API-002** | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, INF-005`
+- [ ] **API-003** | Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs) | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-002, WEB-001`
+- [ ] **API-004** | Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định | `SP:2` | `Owner:La Văn Hiến` | `Deps:API-003`
+- [ ] **WEB-002** | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-002, WEB-001`
 
 ### Đợt 4 (Sprint 3 — Luồng Dữ liệu Lõi)
 *Phát triển song song: log-generator (100k/phút), Hot Path (alert-service) & Cold Path (log-worker-service)*
@@ -78,57 +78,57 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 - [ ] **INF-008** | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, INF-004`
 - [ ] **INF-009** | Hiện thực chế độ bắn bão log tốc độ cao (--rate=100000) dùng Kafka batching & khóa phân vùng service:host | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-008`
 - [ ] **INF-010** | Bổ sung các cờ kịch bản kiểm thử chuyên biệt: --fatal-burst, --pii-sample, --malformed-rate & --mode=file | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-006, INF-009`
-- [ ] **STR-003** | Khởi tạo dịch vụ NestJS apps/alert-service theo cấu trúc Modular 3 lớp, kết nối Prisma, Redis & Winston Logger | `SP:3` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-001, STR-002, API-004`
-- [ ] **STR-004** | Xây dựng HotPathKafkaConsumer đọc trực tiếp topic raw-logs trên RAM theo Consumer Group độc lập | `SP:3` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-003, INF-004`
-- [ ] **STR-005** | Xây dựng RuleEngineService lưu cache alert_rules trên RAM, khớp lỗi FATAL/CRITICAL & ngưỡng tần suất HTTP 5xx | `SP:4` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-004`
-- [ ] **STR-006** | Hiện thực khóa nguyên tử Redis (SET incident:{hash} 1 NX EX 60) & gom nhóm biến đếm incident_count trên PG | `SP:4` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-005`
-- [ ] **STR-007** | Thiết kế interface INotificationChannel (Strategy & Adapter Pattern) kèm cơ chế fallback khi lỗi kênh chính | `SP:3` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-006`
-- [ ] **STR-008** | Xây dựng TelegramChannel gọi HTTPS Telegram Bot API gửi tin nhắn khẩn kèm độ trễ & liên kết Deep-link | `SP:4` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-007`
-- [ ] **STR-009** | Xây dựng EmailChannel (Nodemailer SMTP qua biến môi trường .env) gửi thông báo sự cố chi tiết | `SP:3` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-007`
-- [ ] **STR-014** | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | `SP:3` | `Owner:Nguyễn Văn Nghiệp` | `Deps:STR-013, INF-004`
-- [ ] **STR-015** | Hiện thực ILogParser & ParserFactory (Factory Method + Strategy) giải mã JSON, Nginx, Syslog & Multiline | `SP:4` | `Owner:Nguyễn Văn Nghiệp` | `Deps:STR-014`
-- [ ] **STR-016** | Định tuyến 100% dòng log sai định dạng cú pháp sang Kafka topic dead-letter-queue & tăng biến đếm lỗi Redis | `SP:3` | `Owner:Nguyễn Văn Nghiệp` | `Deps:STR-015`
-- [ ] **STR-017** | Xây dựng ElasticsearchBulkWriter gom lô (500 bản ghi / 1 giây) đẩy qua HTTP _bulk API vào chỉ mục logs-YYYY.MM.DD | `SP:4` | `Owner:Nguyễn Văn Nghiệp` | `Deps:STR-015, INF-007`
+- [ ] **STR-003** | Khởi tạo dịch vụ NestJS apps/alert-service theo cấu trúc Modular 3 lớp, kết nối Prisma, Redis & Winston Logger | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, STR-002, API-004`
+- [ ] **STR-004** | Xây dựng HotPathKafkaConsumer đọc trực tiếp topic raw-logs trên RAM theo Consumer Group độc lập | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-003, INF-004`
+- [ ] **STR-005** | Xây dựng RuleEngineService lưu cache alert_rules trên RAM, khớp lỗi FATAL/CRITICAL & ngưỡng tần suất HTTP 5xx | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-004`
+- [ ] **STR-006** | Hiện thực khóa nguyên tử Redis (SET incident:{hash} 1 NX EX 60) & gom nhóm biến đếm incident_count trên PG | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-005`
+- [ ] **STR-007** | Thiết kế interface INotificationChannel (Strategy & Adapter Pattern) kèm cơ chế fallback khi lỗi kênh chính | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-006`
+- [ ] **STR-008** | Xây dựng TelegramChannel gọi HTTPS Telegram Bot API gửi tin nhắn khẩn kèm độ trễ & liên kết Deep-link | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-007`
+- [ ] **STR-009** | Xây dựng EmailChannel (Nodemailer SMTP qua biến môi trường .env) gửi thông báo sự cố chi tiết | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-007`
+- [ ] **STR-014** | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-013, INF-004`
+- [ ] **STR-015** | Hiện thực ILogParser & ParserFactory (Factory Method + Strategy) giải mã JSON, Nginx, Syslog & Multiline | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-014`
+- [ ] **STR-016** | Định tuyến 100% dòng log sai định dạng cú pháp sang Kafka topic dead-letter-queue & tăng biến đếm lỗi Redis | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-015`
+- [ ] **STR-017** | Xây dựng ElasticsearchBulkWriter gom lô (500 bản ghi / 1 giây) đẩy qua HTTP _bulk API vào chỉ mục logs-YYYY.MM.DD | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-015, INF-007`
 
 ### Đợt 5 (Sprint 4A — Tầng API Cốt lõi)
 *Xác thực JWT, RBAC 3 vai trò, Audit Log, Tìm kiếm toàn văn + Redis Cache 30s & API Sự cố*
 
-- [ ] **API-005** | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | `SP:4` | `Owner:Vũ Anh Minh` | `Deps:API-004`
-- [ ] **API-006** | Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1 | `SP:4` | `Owner:Vũ Anh Minh` | `Deps:API-005`
-- [ ] **API-007** | Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị | `SP:3` | `Owner:Vũ Anh Minh` | `Deps:API-006`
-- [ ] **API-008** | Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation | `SP:4` | `Owner:Dương Việt Nam` | `Deps:API-006, STR-017`
-- [ ] **API-009** | Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm | `SP:3` | `Owner:Dương Việt Nam` | `Deps:API-008`
-- [ ] **API-010** | Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý | `SP:3` | `Owner:Nguyễn Trung Hiếu` | `Deps:API-006, STR-006`
+- [ ] **API-005** | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-004`
+- [ ] **API-006** | Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1 | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-005`
+- [ ] **API-007** | Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006`
+- [ ] **API-008** | Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-017`
+- [ ] **API-009** | Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-008`
+- [ ] **API-010** | Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006, STR-006`
 
 ### Đợt 6 (Sprint 4B — Giao diện Điều tra)
 *Màn hình Login, Log Explorer (Histogram, Stack Trace, Deep-link <= 3 clicks) & Incidents*
 
-- [ ] **WEB-003** | Xây dựng trang Đăng nhập (/login), lưu phiên JWT và điều hướng mặc định theo vai trò (Admin, SRE/Dev, Manager) | `SP:3` | `Owner:Dương Việt Nam` | `Deps:WEB-002, API-006`
-- [ ] **WEB-004** | Xây dựng giao diện Tra cứu Log toàn văn (/logs) với thanh tìm kiếm, bộ lọc đa chiều & biểu đồ Timeline Histogram | `SP:4` | `Owner:Dương Việt Nam` | `Deps:WEB-003, API-009`
-- [ ] **WEB-005** | Hiện thực dòng log mở rộng xem JSON/Stack Trace, đọc URL Deep-link từ Telegram & nút 1-click 'Filter by trace_id' | `SP:3` | `Owner:Dương Việt Nam` | `Deps:WEB-004, STR-008`
-- [ ] **WEB-006** | Xây dựng giao diện Danh sách Sự cố (/incidents) hiển thị số lượng log trùng lặp gom nhóm & đổi trạng thái xử lý | `SP:3` | `Owner:Dương Việt Nam` | `Deps:WEB-003, API-010`
+- [ ] **WEB-003** | Xây dựng trang Đăng nhập (/login), lưu phiên JWT và điều hướng mặc định theo vai trò (Admin, SRE/Dev, Manager) | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-002, API-006`
+- [ ] **WEB-004** | Xây dựng giao diện Tra cứu Log toàn văn (/logs) với thanh tìm kiếm, bộ lọc đa chiều & biểu đồ Timeline Histogram | `SP:4` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-009`
+- [ ] **WEB-005** | Hiện thực dòng log mở rộng xem JSON/Stack Trace, đọc URL Deep-link từ Telegram & nút 1-click 'Filter by trace_id' | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-004, STR-008`
+- [ ] **WEB-006** | Xây dựng giao diện Danh sách Sự cố (/incidents) hiển thị số lượng log trùng lặp gom nhóm & đổi trạng thái xử lý | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-010`
 
 ### Đợt 7 (Sprint 5A — Báo cáo & Giám sát)
 *Hot-reload quy tắc 0s downtime, Cron Báo cáo PDF/Excel, ILM API & Pipeline Observability API*
 
-- [ ] **STR-010** | Hiện thực subscriber lắng nghe Redis Pub/Sub (rules:updated) trên alert-service để nạp lại rule 0s downtime | `SP:4` | `Owner:Nguyễn Trung Hiếu` | `Deps:STR-005, API-011`
-- [ ] **API-011** | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | `SP:3` | `Owner:Nguyễn Trung Hiếu` | `Deps:API-007`
-- [ ] **API-012** | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | `SP:4` | `Owner:Nguyễn Văn Nghiệp` | `Deps:API-006, STR-017`
-- [ ] **API-013** | Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email | `SP:4` | `Owner:Nguyễn Văn Nghiệp` | `Deps:API-012`
-- [ ] **API-014** | Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf|xlsx phục vụ 3 vai trò RBAC | `SP:4` | `Owner:Nguyễn Văn Nghiệp` | `Deps:API-013`
-- [ ] **API-015** | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | `SP:3` | `Owner:Nguyễn Văn Nghiệp` | `Deps:API-006, INF-007`
-- [ ] **API-016** | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | `SP:4` | `Owner:Vũ Anh Minh` | `Deps:API-006, STR-004, STR-014`
-- [ ] **API-017** | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | `SP:4` | `Owner:Vũ Anh Minh` | `Deps:API-006, STR-016, STR-017`
-- [ ] **API-018** | Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog | `SP:4` | `Owner:Vũ Anh Minh` | `Deps:API-016, API-017`
+- [ ] **STR-010** | Hiện thực subscriber lắng nghe Redis Pub/Sub (rules:updated) trên alert-service để nạp lại rule 0s downtime | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-005, API-011`
+- [ ] **API-011** | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-007`
+- [ ] **API-012** | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-017`
+- [ ] **API-013** | Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-012`
+- [ ] **API-014** | Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf|xlsx phục vụ 3 vai trò RBAC | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-013`
+- [ ] **API-015** | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006, INF-007`
+- [ ] **API-016** | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-004, STR-014`
+- [ ] **API-017** | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-016, STR-017`
+- [ ] **API-018** | Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-016, API-017`
 
 ### Đợt 8 (Sprint 5B — Đóng gói Toàn hệ thống)
 *Giao diện Observability/Rules/Reports, Nginx Reverse Proxy (:3000) & Multi-stage Dockerfiles*
 
 - [ ] **INF-011** | Cấu hình Nginx Reverse Proxy (infra/nginx/nginx.conf) mở cổng :3000 & thiết lập Rate Limiting | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-018, WEB-007, WEB-008, WEB-009`
 - [ ] **INF-012** | Viết Dockerfiles multi-stage (Node 20 Alpine) tối ưu kích thước image cho 3 dịch vụ NestJS, Web & Generator | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-011, INF-010`
-- [ ] **WEB-007** | Xây dựng trang Dashboard Tổng quan & Pipeline Observability (/observability) tự động cập nhật mỗi <= 10 giây | `SP:4` | `Owner:Dương Việt Nam` | `Deps:WEB-003, API-018`
-- [ ] **WEB-008** | Xây dựng giao diện Tạo/Sửa/Bật tắt quy tắc cảnh báo động (/rules) và bảng trực quan hóa 4 tầng chính sách ILM | `SP:3` | `Owner:Dương Việt Nam` | `Deps:WEB-003, STR-010, API-015`
-- [ ] **WEB-009** | Xây dựng giao diện Báo cáo Ngày (/reports) hiển thị SLA %, Top dịch vụ/mã lỗi, nút tổng hợp ngay & tải PDF/Excel | `SP:2` | `Owner:Dương Việt Nam` | `Deps:WEB-003, API-014`
+- [ ] **WEB-007** | Xây dựng trang Dashboard Tổng quan & Pipeline Observability (/observability) tự động cập nhật mỗi <= 10 giây | `SP:4` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-018`
+- [ ] **WEB-008** | Xây dựng giao diện Tạo/Sửa/Bật tắt quy tắc cảnh báo động (/rules) và bảng trực quan hóa 4 tầng chính sách ILM | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-003, STR-010, API-015`
+- [ ] **WEB-009** | Xây dựng giao diện Báo cáo Ngày (/reports) hiển thị SLA %, Top dịch vụ/mã lỗi, nút tổng hợp ngay & tải PDF/Excel | `SP:2` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-014`
 
 ### Đợt 9 (Sprint 6 — Kiểm thử Chương 5 & Nghiệm thu)
 *Tự động đo kiểm TC-F01..09 & TC-NFR01..06, chụp Hình 5.1–5.4, xuất số liệu & diễn tập Demo*
@@ -138,15 +138,15 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 - [ ] **INF-015** | Đo cô lập tài nguyên Agent/DB (TC-NFR03), tải 50 tìm kiếm đồng thời p95 <= 3s (TC-NFR04) & 100% DLQ (TC-NFR05) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-013`
 - [ ] **INF-016** | Kiểm chứng tỷ lệ nén ILM >= 60%, Hot-reload 0s downtime, 100% PII masked (TC-NFR06) & xuất báo cáo số liệu | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-014, INF-015`
 - [ ] **INF-017** | Chụp bộ ảnh minh chứng Hình 5.1 – 5.4 và điền toàn bộ số đo thực tế vào Bảng 5.1, Bảng 5.2 & Phụ lục D | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-016`
-- [ ] **INF-018** | Điều phối chạy tích hợp End-to-End toàn nhóm, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo | `SP:3` | `Owner:Vũ Anh Minh` | `Deps:INF-017`
-- [ ] **STR-011** | Thiết lập Bot qua @BotFather, tối ưu độ trễ cảnh báo toàn trình <= 30s dưới bão tải & kiểm chứng TC-F03, TC-F04 | `SP:4` | `Owner:Nguyễn Trung Hiếu` | `Deps:INF-012, STR-010`
-- [ ] **STR-018** | Tinh chỉnh hiệu năng đọc/ghi song song nhiều phân vùng Kafka và phối hợp kiểm chứng TC-F02, TC-NFR02, TC-NFR05 | `SP:3` | `Owner:Nguyễn Văn Nghiệp` | `Deps:INF-012, STR-016, STR-017`
-- [ ] **API-019** | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | `SP:3` | `Owner:Vũ Anh Minh` | `Deps:INF-012, API-018`
+- [ ] **INF-018** | Chạy tích hợp End-to-End toàn hệ thống, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-017`
+- [ ] **STR-011** | Thiết lập Bot qua @BotFather, tối ưu độ trễ cảnh báo toàn trình <= 30s dưới bão tải & kiểm chứng TC-F03, TC-F04 | `SP:4` | `Owner:La Văn Hiến` | `Deps:INF-012, STR-010`
+- [ ] **STR-018** | Tinh chỉnh hiệu năng đọc/ghi song song nhiều phân vùng Kafka và phối hợp kiểm chứng TC-F02, TC-NFR02, TC-NFR05 | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-012, STR-016, STR-017`
+- [ ] **API-019** | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-012, API-018`
 
 ---
 
 ## 4. Nhật ký Thực thi Lộ trình (Execution Audit Log)
 
-| Ngày giờ | Mã Task | Người thực hiện / Agent | Tóm tắt kết quả & Kiểm chứng |
-| :--- | :---: | :--- | :--- |
-| 2026-12-12 | `API-001`, `STR-002`, `STR-012`, `WEB-001`, `INF-001` | Nhóm 5 SV + Agent | Hoàn tất toàn bộ đặc tả kiến trúc, CSDL, giao diện & ma trận 15 kịch bản kiểm thử trong Báo cáo và xuất kế hoạch WBS Excel + `docs/wbs/`. |
+| Ngày giờ | Mã Task | Người thực hiện | Tóm tắt kết quả & Kiểm chứng |
+| :--- | :---: | :---: | :--- |
+| 2026-12-12 | `API-001`, `STR-002`, `STR-012`, `WEB-001`, `INF-001` | La Văn Hiến | Hoàn tất đặc tả kiến trúc, CSDL, giao diện & ma trận 15 kịch bản kiểm thử trong Báo cáo; khởi tạo kế hoạch WBS Excel & `docs/wbs/`. |

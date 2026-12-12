@@ -8,7 +8,7 @@ description: >-
 
 # Chapter 5 Automated Testing, Benchmarking & Evidence Guide
 
-Quy trình chuẩn dành riêng cho phần trách nhiệm **Chương 5 của La Văn Hiến** để đo đạc khách quan 15 kịch bản kiểm thử và xuất bảng số liệu thực tế điền vào Báo cáo.
+Quy trình chuẩn dành cho **La Văn Hiến** để đo đạc khách quan 15 kịch bản kiểm thử Chương 5 và xuất bảng số liệu thực tế điền vào Báo cáo.
 
 ## 1. Bảng Ánh xạ Lệnh Kiểm chứng Nhanh (15 Test Cases)
 

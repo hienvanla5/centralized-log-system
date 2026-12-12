@@ -59,7 +59,8 @@ secrets/
 
 # 4. File nhật ký nặng, Bộ đệm đĩa Fluent Bit & Volume Dữ liệu Hạ tầng
 *.log
-logs/
+/logs/
+!apps/*/src/logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

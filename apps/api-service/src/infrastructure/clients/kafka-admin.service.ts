@@ -1,6 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Admin, Kafka, logLevel } from 'kafkajs';
+import { resolveKafkaBrokers } from './env-resolver';
 
 /**
  * GoF Singleton Provider for KafkaJS Admin Client (Consumer Lag & Topic Metadata).
@@ -13,14 +14,7 @@ export class KafkaAdminService implements OnModuleDestroy {
   private connected = false;
 
   constructor(private readonly configService: ConfigService) {
-    const brokersRaw =
-      this.configService.get<string>('KAFKA_BROKERS') ||
-      this.configService.get<string>('KAFKA_HOST_BROKERS') ||
-      'localhost:29092';
-    const brokers = brokersRaw
-      .split(',')
-      .map((b) => b.trim())
-      .filter(Boolean);
+    const brokers = resolveKafkaBrokers(this.configService);
 
     this.kafka = new Kafka({
       clientId: 'csla-api-service-admin',

@@ -7,9 +7,9 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 5 (Sprint 4A — Tầng API Cốt lõi)`
-- **Tổng tiến độ:** **`31 / 64 Tasks`** (`48.4%`) | **`92 / 200 Story Points`** (`46.0%`)
-- **Cập nhật lần cuối:** `2026-12-12 21:52`
+- **Giai đoạn đang mở:** `Đợt 6 (Sprint 4B — Giao diện Điều tra)`
+- **Tổng tiến độ:** **`37 / 64 Tasks`** (`57.8%`) | **`113 / 200 Story Points`** (`56.5%`)
+- **Cập nhật lần cuối:** `2026-12-12 22:03`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
@@ -17,7 +17,7 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Tasks - Infra & Testing** | 18 | 10 | 0 | 8 | `28 / 49 SP` | 55.6% |
 | **Tasks - Stream & Worker** | 18 | 15 | 0 | 3 | `48 / 59 SP` | 83.3% |
-| **Tasks - API & Storage** | 19 | 4 | 0 | 15 | `11 / 65 SP` | 21.1% |
+| **Tasks - API & Storage** | 19 | 10 | 0 | 9 | `32 / 65 SP` | 52.6% |
 | **Tasks - Web Dashboard** | 9 | 2 | 0 | 7 | `5 / 27 SP` | 22.2% |
 
 ---
@@ -28,7 +28,12 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`API-005`** | Đợt 5 | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | La Văn Hiến | 4 | `API-006` |
+| **`WEB-003`** | Đợt 6 | Xây dựng trang Đăng nhập (/login), lưu phiên JWT và điều hướng mặc định theo vai trò (Admin, SRE/Dev, Manager) | La Văn Hiến | 3 | `WEB-004`, `WEB-006`, `WEB-007`, `WEB-008`, `WEB-009` |
+| **`API-011`** | Đợt 7 | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | La Văn Hiến | 3 | `STR-010` |
+| **`API-012`** | Đợt 7 | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | La Văn Hiến | 4 | `API-013` |
+| **`API-015`** | Đợt 7 | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | La Văn Hiến | 3 | `WEB-008` |
+| **`API-016`** | Đợt 7 | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | La Văn Hiến | 4 | `API-018` |
+| **`API-017`** | Đợt 7 | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | La Văn Hiến | 4 | `API-018` |
 
 ---
 
@@ -93,12 +98,12 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 5 (Sprint 4A — Tầng API Cốt lõi)
 *Xác thực JWT, RBAC 3 vai trò, Audit Log, Tìm kiếm toàn văn + Redis Cache 30s & API Sự cố*
 
-- [ ] **API-005** | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-004`
-- [ ] **API-006** | Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1 | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-005`
-- [ ] **API-007** | Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006`
-- [ ] **API-008** | Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-017`
-- [ ] **API-009** | Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-008`
-- [ ] **API-010** | Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006, STR-006`
+- [x] **API-005** | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-004`
+- [x] **API-006** | Xây dựng JwtAuthGuard & RolesGuard kiểm soát chặt quyền truy cập cho từng endpoint theo ma trận Bảng PL.1 | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-005`
+- [x] **API-007** | Xây dựng AuditService tự động ghi vết vào bảng audit_logs cho các thao tác đăng nhập & thay đổi quy tắc quản trị | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006`
+- [x] **API-008** | Xây dựng POST /api/v1/logs/search biên dịch Elasticsearch Query DSL đa chiều kèm date_histogram aggregation | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-017`
+- [x] **API-009** | Tích hợp cơ chế kiểm tra Cache Hit / Cache Miss trên Redis (SETEX search:{query_hash} 30) cho API tìm kiếm | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-008`
+- [x] **API-010** | Xây dựng GET /api/v1/incidents (lọc/phân trang) và PATCH /api/v1/incidents/:id/status cập nhật tiến độ xử lý | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006, STR-006`
 
 ### Đợt 6 (Sprint 4B — Giao diện Điều tra)
 *Màn hình Login, Log Explorer (Histogram, Stack Trace, Deep-link <= 3 clicks) & Incidents*
@@ -176,3 +181,9 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 21:52 | `STR-015` | La Văn Hiến | Implemented ILogParser & ParserFactory (Factory+Strategy) for JSON/Nginx/Syslog/Multiline + Fluent Bit unwrap; 5/5 unit tests passed |
 | 2026-12-12 21:52 | `STR-016` | La Văn Hiến | Built DlqProducer routing 100% malformed logs to dead-letter-queue + Redis metrics:dlq_count (live verified 40/40, 0 worker crash) |
 | 2026-12-12 21:52 | `STR-017` | La Văn Hiến | Built ElasticsearchBulkWriter (500 docs/1s, mandatory PiiMasker, backpressure cap); live verified 100% raw_masked=true & 0 unmasked PII on ES |
+| 2026-12-12 21:58 | `API-005` | La Văn Hiến | AuthModule + POST /api/v1/auth/login (bcrypt + JWT + JSONB permissions); live verified HTTP 200 for admin/engineer/manager & HTTP 401 on wrong password; all 4 infra deps healthy |
+| 2026-12-12 21:59 | `API-006` | La Văn Hiến | JwtAuthGuard, RolesGuard, @Roles, @CurrentUser & GET /api/v1/auth/me; 5/5 unit tests PASS verifying 401/403 RBAC matrix |
+| 2026-12-12 22:01 | `API-007` | La Văn Hiến | AuditService + GET /api/v1/audit-logs (ADMIN only); live verified 6 real audit_logs rows for AUTH_LOGIN_SUCCESS & INCIDENT_STATUS_UPDATED |
+| 2026-12-12 22:01 | `API-008` | La Văn Hiến | POST /api/v1/logs/search + GET /api/v1/logs/facets via ElasticsearchSearchAdapter (0% PG log queries); live verified 17,641 ES docs, TIMEOUT/host/severity/trace_id filters + 21-bucket auto_date_histogram |
+| 2026-12-12 22:01 | `API-010` | La Văn Hiến | GET /api/v1/incidents (all 3 roles) & PATCH /api/v1/incidents/:id/status (ADMIN/SRE_DEV, MANAGER=403); live verified incidentCount=100 & OPEN->INVESTIGATING->RESOLVED transitions |
+| 2026-12-12 22:03 | `API-009` | La Văn Hiến | Redis Search Cache SETEX search:{sha256} 30s in LogsService; 7/7 unit tests PASS; live verified MISS=25ms -> Redis TTL=30s -> HIT=1ms & 50 concurrent searches p95=321ms (<=3000ms SLA) |

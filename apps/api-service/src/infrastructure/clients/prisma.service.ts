@@ -1,5 +1,7 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { PrismaClient } from '@prisma/client';
+import { resolveDatabaseUrl } from './env-resolver';
 
 /**
  * GoF Singleton Provider for PostgreSQL 16 Admin Database (6 tables only — BR-01).
@@ -7,6 +9,11 @@ import { PrismaClient } from '@prisma/client';
 @Injectable()
 export class PrismaService extends PrismaClient implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(PrismaService.name);
+
+  constructor(configService: ConfigService) {
+    const dbUrl = resolveDatabaseUrl(configService);
+    super(dbUrl ? { datasources: { db: { url: dbUrl } } } : undefined);
+  }
 
   async onModuleInit(): Promise<void> {
     try {

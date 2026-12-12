@@ -1,6 +1,7 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Client } from '@elastic/elasticsearch';
+import { resolveElasticsearchUrl } from './env-resolver';
 
 /**
  * GoF Singleton Provider & Adapter for Elasticsearch 8.x Log Storage (ADR-03).
@@ -11,7 +12,7 @@ export class ElasticsearchClientService {
   public readonly client: Client;
 
   constructor(private readonly configService: ConfigService) {
-    const node = this.configService.get<string>('ELASTICSEARCH_URL', 'http://localhost:9200');
+    const node = resolveElasticsearchUrl(this.configService);
     this.client = new Client({
       node,
       requestTimeout: 10000,

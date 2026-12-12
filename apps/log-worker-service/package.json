@@ -1,0 +1,27 @@
+{
+  "name": "@csla/log-worker-service",
+  "version": "1.0.0",
+  "description": "CSLA Cold Path Normalization, PII Masking, DLQ Isolation & Elasticsearch Bulk Worker (Failover <= 15s)",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:dev": "tsx watch src/main.ts",
+    "test": "tsx --test src/parsers/parser.factory.spec.ts"
+  },
+  "dependencies": {
+    "@csla/shared": "*",
+    "@elastic/elasticsearch": "^8.12.2",
+    "@nestjs/common": "^10.4.15",
+    "@nestjs/config": "^3.3.0",
+    "@nestjs/core": "^10.4.15",
+    "ioredis": "^5.4.2",
+    "kafkajs": "^2.2.4",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "winston": "^3.17.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

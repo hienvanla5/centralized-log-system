@@ -7,16 +7,16 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 4 (Sprint 3 — Luồng Dữ liệu Lõi)`
-- **Tổng tiến độ:** **`17 / 64 Tasks`** (`26.6%`) | **`46 / 200 Story Points`** (`23.0%`)
-- **Cập nhật lần cuối:** `2026-12-12 21:23`
+- **Giai đoạn đang mở:** `Đợt 5 (Sprint 4A — Tầng API Cốt lõi)`
+- **Tổng tiến độ:** **`31 / 64 Tasks`** (`48.4%`) | **`92 / 200 Story Points`** (`46.0%`)
+- **Cập nhật lần cuối:** `2026-12-12 21:52`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
 | Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tasks - Infra & Testing** | 18 | 7 | 0 | 11 | `20 / 49 SP` | 38.9% |
-| **Tasks - Stream & Worker** | 18 | 4 | 0 | 14 | `10 / 59 SP` | 22.2% |
+| **Tasks - Infra & Testing** | 18 | 10 | 0 | 8 | `28 / 49 SP` | 55.6% |
+| **Tasks - Stream & Worker** | 18 | 15 | 0 | 3 | `48 / 59 SP` | 83.3% |
 | **Tasks - API & Storage** | 19 | 4 | 0 | 15 | `11 / 65 SP` | 21.1% |
 | **Tasks - Web Dashboard** | 9 | 2 | 0 | 7 | `5 / 27 SP` | 22.2% |
 
@@ -28,9 +28,6 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`INF-008`** | Đợt 4 | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | La Văn Hiến | 3 | `INF-009` |
-| **`STR-003`** | Đợt 4 | Khởi tạo dịch vụ NestJS apps/alert-service theo cấu trúc Modular 3 lớp, kết nối Prisma, Redis & Winston Logger | La Văn Hiến | 3 | `STR-004` |
-| **`STR-014`** | Đợt 4 | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | La Văn Hiến | 3 | `STR-015`, `API-016` |
 | **`API-005`** | Đợt 5 | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | La Văn Hiến | 4 | `API-006` |
 
 ---
@@ -78,20 +75,20 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 4 (Sprint 3 — Luồng Dữ liệu Lõi)
 *Phát triển song song: log-generator (100k/phút), Hot Path (alert-service) & Cold Path (log-worker-service)*
 
-- [ ] **INF-008** | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, INF-004`
-- [ ] **INF-009** | Hiện thực chế độ bắn bão log tốc độ cao (--rate=100000) dùng Kafka batching & khóa phân vùng service:host | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-008`
-- [ ] **INF-010** | Bổ sung các cờ kịch bản kiểm thử chuyên biệt: --fatal-burst, --pii-sample, --malformed-rate & --mode=file | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-006, INF-009`
-- [ ] **STR-003** | Khởi tạo dịch vụ NestJS apps/alert-service theo cấu trúc Modular 3 lớp, kết nối Prisma, Redis & Winston Logger | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, STR-002, API-004`
-- [ ] **STR-004** | Xây dựng HotPathKafkaConsumer đọc trực tiếp topic raw-logs trên RAM theo Consumer Group độc lập | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-003, INF-004`
-- [ ] **STR-005** | Xây dựng RuleEngineService lưu cache alert_rules trên RAM, khớp lỗi FATAL/CRITICAL & ngưỡng tần suất HTTP 5xx | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-004`
-- [ ] **STR-006** | Hiện thực khóa nguyên tử Redis (SET incident:{hash} 1 NX EX 60) & gom nhóm biến đếm incident_count trên PG | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-005`
-- [ ] **STR-007** | Thiết kế interface INotificationChannel (Strategy & Adapter Pattern) kèm cơ chế fallback khi lỗi kênh chính | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-006`
-- [ ] **STR-008** | Xây dựng TelegramChannel gọi HTTPS Telegram Bot API gửi tin nhắn khẩn kèm độ trễ & liên kết Deep-link | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-007`
-- [ ] **STR-009** | Xây dựng EmailChannel (Nodemailer SMTP qua biến môi trường .env) gửi thông báo sự cố chi tiết | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-007`
-- [ ] **STR-014** | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-013, INF-004`
-- [ ] **STR-015** | Hiện thực ILogParser & ParserFactory (Factory Method + Strategy) giải mã JSON, Nginx, Syslog & Multiline | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-014`
-- [ ] **STR-016** | Định tuyến 100% dòng log sai định dạng cú pháp sang Kafka topic dead-letter-queue & tăng biến đếm lỗi Redis | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-015`
-- [ ] **STR-017** | Xây dựng ElasticsearchBulkWriter gom lô (500 bản ghi / 1 giây) đẩy qua HTTP _bulk API vào chỉ mục logs-YYYY.MM.DD | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-015, INF-007`
+- [x] **INF-008** | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, INF-004`
+- [x] **INF-009** | Hiện thực chế độ bắn bão log tốc độ cao (--rate=100000) dùng Kafka batching & khóa phân vùng service:host | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-008`
+- [x] **INF-010** | Bổ sung các cờ kịch bản kiểm thử chuyên biệt: --fatal-burst, --pii-sample, --malformed-rate & --mode=file | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-006, INF-009`
+- [x] **STR-003** | Khởi tạo dịch vụ NestJS apps/alert-service theo cấu trúc Modular 3 lớp, kết nối Prisma, Redis & Winston Logger | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, STR-002, API-004`
+- [x] **STR-004** | Xây dựng HotPathKafkaConsumer đọc trực tiếp topic raw-logs trên RAM theo Consumer Group độc lập | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-003, INF-004`
+- [x] **STR-005** | Xây dựng RuleEngineService lưu cache alert_rules trên RAM, khớp lỗi FATAL/CRITICAL & ngưỡng tần suất HTTP 5xx | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-004`
+- [x] **STR-006** | Hiện thực khóa nguyên tử Redis (SET incident:{hash} 1 NX EX 60) & gom nhóm biến đếm incident_count trên PG | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-005`
+- [x] **STR-007** | Thiết kế interface INotificationChannel (Strategy & Adapter Pattern) kèm cơ chế fallback khi lỗi kênh chính | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-006`
+- [x] **STR-008** | Xây dựng TelegramChannel gọi HTTPS Telegram Bot API gửi tin nhắn khẩn kèm độ trễ & liên kết Deep-link | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-007`
+- [x] **STR-009** | Xây dựng EmailChannel (Nodemailer SMTP qua biến môi trường .env) gửi thông báo sự cố chi tiết | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-007`
+- [x] **STR-014** | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-013, INF-004`
+- [x] **STR-015** | Hiện thực ILogParser & ParserFactory (Factory Method + Strategy) giải mã JSON, Nginx, Syslog & Multiline | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-014`
+- [x] **STR-016** | Định tuyến 100% dòng log sai định dạng cú pháp sang Kafka topic dead-letter-queue & tăng biến đếm lỗi Redis | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-015`
+- [x] **STR-017** | Xây dựng ElasticsearchBulkWriter gom lô (500 bản ghi / 1 giây) đẩy qua HTTP _bulk API vào chỉ mục logs-YYYY.MM.DD | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-015, INF-007`
 
 ### Đợt 5 (Sprint 4A — Tầng API Cốt lõi)
 *Xác thực JWT, RBAC 3 vai trò, Audit Log, Tìm kiếm toàn văn + Redis Cache 30s & API Sự cố*
@@ -165,3 +162,17 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 21:20 | `API-003` | La Văn Hiến | Tạo apps/api-service/prisma/schema.prisma khớp 100% Bảng 3.9 (6 bảng: roles, users, alert_rules, incidents, daily_reports, audit_logs); prisma db push & xác minh \dt (6 rows) PASS. |
 | 2026-12-12 21:21 | `API-004` | La Văn Hiến | Viết prisma/seed.ts idempotent tạo 3 roles (ADMIN/SRE_DEV/MANAGER), 3 tài khoản bcrypt Mục 5.1.2 (admin/engineer/manager) & 3 alert_rules mặc định; chạy 2 lần liên tiếp PASS + smoke test /api/v1/health 4/4 deps true. |
 | 2026-12-12 21:23 | `WEB-002` | La Văn Hiến | Khởi tạo apps/web-dashboard (React 18 + Vite 6 + TailwindCSS Hybrid Neumorphism Soft UI + Recharts + Lucide), Axios JWT interceptor (401/403), AuthContext, AppShell Sidebar lọc theo 3 vai trò RBAC & SeverityBadge WCAG 2.2 AA; tsc -b && vite build PASS. |
+| 2026-12-12 21:44 | `INF-008` | La Văn Hiến | Built @csla/log-generator CLI with 100-500 hosts & 4 formats (JSON/Nginx/Syslog/Multiline); tsc build passed |
+| 2026-12-12 21:44 | `INF-009` | La Văn Hiến | Kafka batching producer verified at 101,037 events/min across 3 partitions |
+| 2026-12-12 21:45 | `INF-010` | La Văn Hiến | Added --fatal-burst, --pii-sample, --malformed-rate, --mode=file scenarios; verified 100 FATAL burst, exact 10/100 malformed, and 10-line file sink |
+| 2026-12-12 21:51 | `STR-003` | La Văn Hiến | Scaffolded @csla/alert-service (NestJS 3-layer, Singleton Prisma/Redis, Winston JSON, shutdown hooks); tsc build passed |
+| 2026-12-12 21:51 | `STR-004` | La Văn Hiến | Built HotPathKafkaConsumer (alert-hot-path-group) processing raw-logs in RAM with 0 ES dependency; verified LAG=0 |
+| 2026-12-12 21:51 | `STR-005` | La Văn Hiến | Built RuleEngineService caching alert_rules in RAM with OR/AND/LIKE condition parser & sliding-window threshold counter |
+| 2026-12-12 21:51 | `STR-006` | La Văn Hiến | Implemented atomic Redis SET NX EX 60 + PG UPSERT; verified 100 FATAL burst -> 1 lock key (TTL 60s) & exact incident_count=100 |
+| 2026-12-12 21:51 | `STR-007` | La Văn Hiến | Built INotificationChannel (GoF Strategy/Adapter) & NotificationDispatcher with automatic Telegram->Email fallback (R5) |
+| 2026-12-12 21:51 | `STR-008` | La Văn Hiến | Built TelegramChannel HTTPS API with Deep-link & latency telemetry; live verified real Telegram MsgId=5 in 3,383ms (<= 30s) |
+| 2026-12-12 21:52 | `STR-009` | La Văn Hiến | Built EmailChannel (Nodemailer SMTP via .env) HTML alert template & graceful fallback |
+| 2026-12-12 21:52 | `STR-014` | La Văn Hiến | Scaffolded @csla/log-worker-service (log-worker-cold-path-group, sessionTimeout=9s, heartbeat=2.5s for <=15s failover); verified LAG=0 |
+| 2026-12-12 21:52 | `STR-015` | La Văn Hiến | Implemented ILogParser & ParserFactory (Factory+Strategy) for JSON/Nginx/Syslog/Multiline + Fluent Bit unwrap; 5/5 unit tests passed |
+| 2026-12-12 21:52 | `STR-016` | La Văn Hiến | Built DlqProducer routing 100% malformed logs to dead-letter-queue + Redis metrics:dlq_count (live verified 40/40, 0 worker crash) |
+| 2026-12-12 21:52 | `STR-017` | La Văn Hiến | Built ElasticsearchBulkWriter (500 docs/1s, mandatory PiiMasker, backpressure cap); live verified 100% raw_masked=true & 0 unmasked PII on ES |

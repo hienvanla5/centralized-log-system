@@ -1,0 +1,18 @@
+{
+  "name": "@csla/log-generator",
+  "version": "1.0.0",
+  "description": "CSLA High-Throughput Multi-Format Log Generator & Chapter 5 Benchmark CLI (100,000 events/min)",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:dev": "tsx src/main.ts"
+  },
+  "dependencies": {
+    "@csla/shared": "*",
+    "kafkajs": "^2.2.4"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.2"
+  }
+}

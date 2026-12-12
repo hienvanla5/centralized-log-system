@@ -1,0 +1,28 @@
+{
+  "name": "@csla/alert-service",
+  "version": "1.0.0",
+  "description": "CSLA Real-Time Hot Path Alerting Service (<= 30s RAM Stream, Redis Atomic Dedup 60s, Telegram/SMTP)",
+  "private": true,
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js",
+    "start:dev": "tsx watch src/main.ts"
+  },
+  "dependencies": {
+    "@csla/shared": "*",
+    "@nestjs/common": "^10.4.15",
+    "@nestjs/config": "^3.3.0",
+    "@nestjs/core": "^10.4.15",
+    "@prisma/client": "^5.22.0",
+    "ioredis": "^5.4.2",
+    "kafkajs": "^2.2.4",
+    "nodemailer": "^6.9.16",
+    "reflect-metadata": "^0.2.2",
+    "rxjs": "^7.8.1",
+    "winston": "^3.17.0"
+  },
+  "devDependencies": {
+    "@types/nodemailer": "^6.4.16",
+    "tsx": "^4.19.2"
+  }
+}

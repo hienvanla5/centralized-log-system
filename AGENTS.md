@@ -10,17 +10,20 @@ Tài liệu này áp dụng cho toàn bộ kho mã nguồn Monorepo **Hệ thố
 
 Dự án được chia thành **64 Tasks (200 Story Points)** qua **10 Đợt thực thi (Wave 0 → Wave 9)** có phụ thuộc chặt chẽ (DAG), do sinh viên **La Văn Hiến** trực tiếp thực hiện.
 
-Khi người dùng yêu cầu thực hiện một công việc (theo mã như `INF-003`, task tiếp theo trong lộ trình, hoặc theo đợt/sprint):
-1. **Đọc trạng thái trước tiên:** Mở [STATE.md](./STATE.md) và [docs/wbs/ROADMAP.md](./docs/wbs/ROADMAP.md) (kích hoạt skill `execute-wbs-task` nếu có).
-2. **Kiểm tra điều kiện tiên quyết (`Deps`):**
-   - Chỉ thực hiện ngay khi toàn bộ task trong danh sách `Deps` đã ở trạng thái `[x]`.
-   - Nếu có task tiên quyết chưa hoàn thành (`[ ]`), **phải cảnh báo rõ cho người dùng** và đề xuất thực hiện task tiên quyết trước (trừ khi người dùng chỉ định tạo mock/interface tạm thời).
-3. **Tra cứu đặc tả chi tiết:** Đọc mục tương ứng của task trong `docs/wbs/tasks-*.md` và tiêu chí nghiệm thu trong [docs/wbs/acceptance-criteria.md](./docs/wbs/acceptance-criteria.md).
-4. **Khóa trạng thái khi bắt đầu:** Chuyển dòng task trong `STATE.md` sang `[-]` (*Đang thực hiện*).
-5. **Kiểm chứng bắt buộc:** Chạy lệnh tại mục **Cổng kiểm chứng (`Verification Gate`)** của task. Không đánh dấu hoàn thành nếu code chưa biên dịch sạch hoặc container lỗi.
-6. **Cập nhật & Đồng bộ kép:** Sau khi PASS kiểm chứng:
-   - Đánh dấu `[x]` trong `STATE.md`, cập nhật số đếm tiến độ, danh sách *Next Unblocked Tasks* và ghi 1 dòng vào *Nhật ký Thực thi*.
-   - Chạy `python .agents/skills/execute-wbs-task/scripts/sync_state_to_xlsx.py` để đồng bộ trạng thái sang file Excel `docs/Kế hoạch triển khai demo chương trình - CSLA.xlsx`.
+Khi người dùng yêu cầu thực hiện một công việc (kể cả khi **chỉ gửi mỗi mã task** như `INF-003`, `STR-006`, `WEB-004`, hoặc yêu cầu làm task tiếp theo / theo đợt):
+1. **Truy ngược ngữ cảnh gốc & kiểm tra cổng DAG (1 lệnh duy nhất):**
+   - Kích hoạt skill `execute-wbs-task` và chạy ngay:
+     `python .agents/skills/execute-wbs-task/scripts/check_task_ready.py <TASK_ID>`
+   - Script sẽ tự động kiểm tra [STATE.md](./STATE.md) và truy ngược trọn bộ 6 tầng ngữ cảnh mà Agent **BẮT BUỘC** đọc kỹ trước khi viết code:
+     1. **Cổng phụ thuộc DAG (`Deps`):** Chỉ thực hiện ngay khi toàn bộ task trong `Deps` đã `[x]`. Nếu bị `BLOCKED`, phải cảnh báo rõ các task tiên quyết còn thiếu và đề xuất làm trước.
+     2. **Đặc tả Task chi tiết** tại `docs/wbs/tasks-*.md` (mục tiêu, tệp cần tạo, cổng kiểm chứng).
+     3. **User Story gốc & Epic** tại [docs/wbs/epics-and-backlog.md](./docs/wbs/epics-and-backlog.md) (Role, Business Value, Precondition, Postcondition, Epic DoD).
+     4. **Quy tắc nghiệp vụ & kiến trúc liên quan (`BR-01`..`BR-12`)** gắn với User Story đó.
+     5. **Tiêu chí chấp nhận & Test Cases (`TC-F` / `TC-NFR` / `AC`)** tại [docs/wbs/acceptance-criteria.md](./docs/wbs/acceptance-criteria.md).
+     6. **Quy tắc cục bộ & Skills liên quan:** Đọc đầy đủ `AGENTS.md` cục bộ của thư mục mục tiêu và kích hoạt các `SKILL.md` được liệt kê (vd: `csla-soft-ui` cho `WEB-*`, `nestjs-service-scaffold` cho dịch vụ NestJS, `docker-infra-ops` cho `infra/`).
+2. **Khóa trạng thái khi bắt đầu:** Chuyển task sang `[-]` (*Đang thực hiện*) bằng `python .agents/skills/execute-wbs-task/scripts/sync_state_to_xlsx.py --set <TASK_ID>=in_progress`.
+3. **Triển khai & Kiểm chứng bắt buộc:** Code thỏa mãn toàn bộ Business Rules & Acceptance Criteria đã truy ngược, sau đó chạy lệnh tại **Cổng kiểm chứng (`Verification Gate`)**. Không đánh dấu hoàn thành nếu code chưa biên dịch sạch hoặc vi phạm tiêu chí chấp nhận.
+4. **Chốt hoàn thành & Đồng bộ kép:** Sau khi PASS kiểm chứng, chạy `python .agents/skills/execute-wbs-task/scripts/sync_state_to_xlsx.py --set <TASK_ID>=done --note "<tóm tắt kết quả & kiểm chứng>"` để tự động cập nhật `STATE.md` (số đếm tiến độ, hàng đợi *Next Unblocked Tasks*, nhật ký thực thi) và đồng bộ sang file Excel `docs/Kế hoạch triển khai demo chương trình - CSLA.xlsx`.
 
 ## 2. Cấu trúc Monorepo Chuẩn (Khớp Mục 3.4.3a Báo cáo)
 
@@ -53,7 +56,7 @@ centralized-log-system/
 
 ## 4. Bản đồ Tài liệu & Skills Hỗ trợ Agent
 
-- **Lộ trình & Đặc tả Task:** [docs/wbs/README.md](./docs/wbs/README.md), [docs/wbs/ROADMAP.md](./docs/wbs/ROADMAP.md), [docs/wbs/acceptance-criteria.md](./docs/wbs/acceptance-criteria.md)
+- **Lộ trình, User Stories & Tiêu chí Nghiệm thu:** [docs/wbs/README.md](./docs/wbs/README.md), [docs/wbs/ROADMAP.md](./docs/wbs/ROADMAP.md), [docs/wbs/epics-and-backlog.md](./docs/wbs/epics-and-backlog.md), [docs/wbs/acceptance-criteria.md](./docs/wbs/acceptance-criteria.md)
 - **Skills chuyên dụng trong `.agents/skills/`:**
   - `execute-wbs-task`: Quy trình thực thi task theo DAG, kiểm soát `STATE.md` và đồng bộ file Excel.
   - `docker-infra-ops`: Vận hành, kiểm tra RAM, Kafka KRaft, Fluent Bit buffer và Elasticsearch ILM.

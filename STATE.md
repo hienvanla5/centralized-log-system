@@ -7,9 +7,9 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 6 (Sprint 4B — Giao diện Điều tra)`
-- **Tổng tiến độ:** **`37 / 64 Tasks`** (`57.8%`) | **`113 / 200 Story Points`** (`56.5%`)
-- **Cập nhật lần cuối:** `2026-12-12 22:03`
+- **Giai đoạn đang mở:** `Đợt 7 (Sprint 5A — Báo cáo & Giám sát)`
+- **Tổng tiến độ:** **`41 / 64 Tasks`** (`64.1%`) | **`126 / 200 Story Points`** (`63.0%`)
+- **Cập nhật lần cuối:** `2026-12-12 22:11`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
@@ -18,7 +18,7 @@
 | **Tasks - Infra & Testing** | 18 | 10 | 0 | 8 | `28 / 49 SP` | 55.6% |
 | **Tasks - Stream & Worker** | 18 | 15 | 0 | 3 | `48 / 59 SP` | 83.3% |
 | **Tasks - API & Storage** | 19 | 10 | 0 | 9 | `32 / 65 SP` | 52.6% |
-| **Tasks - Web Dashboard** | 9 | 2 | 0 | 7 | `5 / 27 SP` | 22.2% |
+| **Tasks - Web Dashboard** | 9 | 6 | 0 | 3 | `18 / 27 SP` | 66.7% |
 
 ---
 
@@ -28,7 +28,6 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`WEB-003`** | Đợt 6 | Xây dựng trang Đăng nhập (/login), lưu phiên JWT và điều hướng mặc định theo vai trò (Admin, SRE/Dev, Manager) | La Văn Hiến | 3 | `WEB-004`, `WEB-006`, `WEB-007`, `WEB-008`, `WEB-009` |
 | **`API-011`** | Đợt 7 | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | La Văn Hiến | 3 | `STR-010` |
 | **`API-012`** | Đợt 7 | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | La Văn Hiến | 4 | `API-013` |
 | **`API-015`** | Đợt 7 | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | La Văn Hiến | 3 | `WEB-008` |
@@ -108,10 +107,10 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 6 (Sprint 4B — Giao diện Điều tra)
 *Màn hình Login, Log Explorer (Histogram, Stack Trace, Deep-link <= 3 clicks) & Incidents*
 
-- [ ] **WEB-003** | Xây dựng trang Đăng nhập (/login), lưu phiên JWT và điều hướng mặc định theo vai trò (Admin, SRE/Dev, Manager) | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-002, API-006`
-- [ ] **WEB-004** | Xây dựng giao diện Tra cứu Log toàn văn (/logs) với thanh tìm kiếm, bộ lọc đa chiều & biểu đồ Timeline Histogram | `SP:4` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-009`
-- [ ] **WEB-005** | Hiện thực dòng log mở rộng xem JSON/Stack Trace, đọc URL Deep-link từ Telegram & nút 1-click 'Filter by trace_id' | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-004, STR-008`
-- [ ] **WEB-006** | Xây dựng giao diện Danh sách Sự cố (/incidents) hiển thị số lượng log trùng lặp gom nhóm & đổi trạng thái xử lý | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-010`
+- [x] **WEB-003** | Xây dựng trang Đăng nhập (/login), lưu phiên JWT và điều hướng mặc định theo vai trò (Admin, SRE/Dev, Manager) | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-002, API-006`
+- [x] **WEB-004** | Xây dựng giao diện Tra cứu Log toàn văn (/logs) với thanh tìm kiếm, bộ lọc đa chiều & biểu đồ Timeline Histogram | `SP:4` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-009`
+- [x] **WEB-005** | Hiện thực dòng log mở rộng xem JSON/Stack Trace, đọc URL Deep-link từ Telegram & nút 1-click 'Filter by trace_id' | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-004, STR-008`
+- [x] **WEB-006** | Xây dựng giao diện Danh sách Sự cố (/incidents) hiển thị số lượng log trùng lặp gom nhóm & đổi trạng thái xử lý | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-010`
 
 ### Đợt 7 (Sprint 5A — Báo cáo & Giám sát)
 *Hot-reload quy tắc 0s downtime, Cron Báo cáo PDF/Excel, ILM API & Pipeline Observability API*
@@ -187,3 +186,7 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 22:01 | `API-008` | La Văn Hiến | POST /api/v1/logs/search + GET /api/v1/logs/facets via ElasticsearchSearchAdapter (0% PG log queries); live verified 17,641 ES docs, TIMEOUT/host/severity/trace_id filters + 21-bucket auto_date_histogram |
 | 2026-12-12 22:01 | `API-010` | La Văn Hiến | GET /api/v1/incidents (all 3 roles) & PATCH /api/v1/incidents/:id/status (ADMIN/SRE_DEV, MANAGER=403); live verified incidentCount=100 & OPEN->INVESTIGATING->RESOLVED transitions |
 | 2026-12-12 22:03 | `API-009` | La Văn Hiến | Redis Search Cache SETEX search:{sha256} 30s in LogsService; 7/7 unit tests PASS; live verified MISS=25ms -> Redis TTL=30s -> HIT=1ms & 50 concurrent searches p95=321ms (<=3000ms SLA) |
+| 2026-12-12 22:06 | `WEB-003` | La Văn Hiến | LoginPage (Soft UI card + 3 RBAC demo quick-fill pills + role redirect) & ProtectedRoute (preserves Deep-link + HTTP 403 guard); tsc & vite build PASS |
+| 2026-12-12 22:07 | `WEB-004` | La Văn Hiến | LogExplorerPage + logs-api (full-text search, 5 filters, facets, Redis Cache HIT telemetry badge & Recharts stacked Timeline Histogram); tsc & vite build PASS |
+| 2026-12-12 22:11 | `WEB-005` | La Văn Hiến | LogDetailRow (.neu-inset Stack Trace + JSON + PII highlight + 1-click Filter by trace_id) & Telegram Deep-link URL auto-hydration; live Playwright browser E2E PASS (<= 3 clicks, 0 console errors, 0 horizontal overflow at 1366x768 & 1920x1080) |
+| 2026-12-12 22:11 | `WEB-006` | La Văn Hiến | IncidentsPage + incidents-api (4 Soft UI KPIs, dedup '100 log -> 1 cảnh báo' badge, RBAC read-only for MANAGER, PATCH status & 1-click Xem log for ADMIN/SRE_DEV); live Playwright browser E2E PASS |

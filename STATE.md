@@ -7,9 +7,9 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 3 (Sprint 2C — Khung App & CSDL)`
-- **Tổng tiến độ:** **`13 / 64 Tasks`** (`20.3%`) | **`34 / 200 Story Points`** (`17.0%`)
-- **Cập nhật lần cuối:** `2026-12-12 21:08`
+- **Giai đoạn đang mở:** `Đợt 4 (Sprint 3 — Luồng Dữ liệu Lõi)`
+- **Tổng tiến độ:** **`17 / 64 Tasks`** (`26.6%`) | **`46 / 200 Story Points`** (`23.0%`)
+- **Cập nhật lần cuối:** `2026-12-12 21:23`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
@@ -17,8 +17,8 @@
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Tasks - Infra & Testing** | 18 | 7 | 0 | 11 | `20 / 49 SP` | 38.9% |
 | **Tasks - Stream & Worker** | 18 | 4 | 0 | 14 | `10 / 59 SP` | 22.2% |
-| **Tasks - API & Storage** | 19 | 1 | 0 | 18 | `2 / 65 SP` | 5.3% |
-| **Tasks - Web Dashboard** | 9 | 1 | 0 | 8 | `2 / 27 SP` | 11.1% |
+| **Tasks - API & Storage** | 19 | 4 | 0 | 15 | `11 / 65 SP` | 21.1% |
+| **Tasks - Web Dashboard** | 9 | 2 | 0 | 7 | `5 / 27 SP` | 22.2% |
 
 ---
 
@@ -28,10 +28,10 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`API-002`** | Đợt 3 | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | La Văn Hiến | 3 | `API-003` |
-| **`WEB-002`** | Đợt 3 | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | La Văn Hiến | 3 | `WEB-003` |
 | **`INF-008`** | Đợt 4 | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | La Văn Hiến | 3 | `INF-009` |
+| **`STR-003`** | Đợt 4 | Khởi tạo dịch vụ NestJS apps/alert-service theo cấu trúc Modular 3 lớp, kết nối Prisma, Redis & Winston Logger | La Văn Hiến | 3 | `STR-004` |
 | **`STR-014`** | Đợt 4 | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | La Văn Hiến | 3 | `STR-015`, `API-016` |
+| **`API-005`** | Đợt 5 | Xây dựng AuthModule với POST /api/v1/auth/login đối chiếu bcrypt và cấp phát Bearer JWT chứa thông tin vai trò | La Văn Hiến | 4 | `API-006` |
 
 ---
 
@@ -70,10 +70,10 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 3 (Sprint 2C — Khung App & CSDL)
 *Khởi tạo khung api-service, Prisma 6 bảng + Seed 3 vai trò RBAC & khung web-dashboard*
 
-- [ ] **API-002** | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, INF-005`
-- [ ] **API-003** | Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs) | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-002, WEB-001`
-- [ ] **API-004** | Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định | `SP:2` | `Owner:La Văn Hiến` | `Deps:API-003`
-- [ ] **WEB-002** | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-002, WEB-001`
+- [x] **API-002** | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001, INF-005`
+- [x] **API-003** | Thiết kế schema.prisma & chạy migration khởi tạo 6 bảng quản trị (users, roles, alert_rules, incidents, daily_reports, audit_logs) | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-002, WEB-001`
+- [x] **API-004** | Viết prisma/seed.ts tạo 3 vai trò RBAC, 3 tài khoản mẫu (admin, engineer, manager) & bộ quy tắc cảnh báo mặc định | `SP:2` | `Owner:La Văn Hiến` | `Deps:API-003`
+- [x] **WEB-002** | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-002, WEB-001`
 
 ### Đợt 4 (Sprint 3 — Luồng Dữ liệu Lõi)
 *Phát triển song song: log-generator (100k/phút), Hot Path (alert-service) & Cold Path (log-worker-service)*
@@ -161,3 +161,7 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 20:46 | `INF-006` | La Văn Hiến | Fluent Bit 3.0 Up (10.14MiB/150MiB, 0.23% CPU), storage_strategy=filesystem (500M), verified live push to Kafka raw-logs |
 | 2026-12-12 21:08 | `INF-005` | La Văn Hiến | Elasticsearch 8.12.2 (1.02GiB/1.5GiB), Postgres 16 (39.8MiB, host :5433), Redis 7 (16.1MiB) đều Healthy; đã tạo .env.example |
 | 2026-12-12 21:08 | `INF-007` | La Văn Hiến | init-es-ilm.sh Exited(0): nạp csla-ilm-policy 4 tầng, csla-logs-template (priority 500, 9 trường) & csla-logs-cold-template (best_compression) |
+| 2026-12-12 21:19 | `API-002` | La Văn Hiến | Khởi tạo apps/api-service NestJS Modular 3 lớp, prefix /api/v1, ValidationPipe, Winston JSON Logger, 4 Singleton Clients (Prisma/Redis/ES/KafkaAdmin) và /api/v1/health; npm run build PASS. |
+| 2026-12-12 21:20 | `API-003` | La Văn Hiến | Tạo apps/api-service/prisma/schema.prisma khớp 100% Bảng 3.9 (6 bảng: roles, users, alert_rules, incidents, daily_reports, audit_logs); prisma db push & xác minh \dt (6 rows) PASS. |
+| 2026-12-12 21:21 | `API-004` | La Văn Hiến | Viết prisma/seed.ts idempotent tạo 3 roles (ADMIN/SRE_DEV/MANAGER), 3 tài khoản bcrypt Mục 5.1.2 (admin/engineer/manager) & 3 alert_rules mặc định; chạy 2 lần liên tiếp PASS + smoke test /api/v1/health 4/4 deps true. |
+| 2026-12-12 21:23 | `WEB-002` | La Văn Hiến | Khởi tạo apps/web-dashboard (React 18 + Vite 6 + TailwindCSS Hybrid Neumorphism Soft UI + Recharts + Lucide), Axios JWT interceptor (401/403), AuthContext, AppShell Sidebar lọc theo 3 vai trò RBAC & SeverityBadge WCAG 2.2 AA; tsc -b && vite build PASS. |

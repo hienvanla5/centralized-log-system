@@ -1,0 +1,115 @@
+// ==============================================================================
+// CSLA PostgreSQL 16 Admin Database Schema (EXACTLY 6 Tables — Table 3.9 & BR-01)
+// 0% raw log data or log analytics queries reside in PostgreSQL.
+// All server log documents are stored exclusively in Elasticsearch 8.x (ADR-03).
+// ==============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+/// 1. RBAC Role Definitions (ADMIN, SRE_DEV, MANAGER)
+model Role {
+  id          Int     @id @default(autoincrement())
+  roleName    String  @unique @map("role_name") @db.VarChar(50)
+  permissions Json    @db.JsonB
+  description String? @db.VarChar(255)
+
+  users User[]
+
+  @@map("roles")
+}
+
+/// 2. System Users & Credentials (bcrypt hashed passwords)
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  username     String   @unique @db.VarChar(80)
+  passwordHash String   @map("password_hash") @db.VarChar(255)
+  email        String   @unique @db.VarChar(160)
+  roleId       Int      @map("role_id")
+  isActive     Boolean  @default(true) @map("is_active")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  role      Role       @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  auditLogs AuditLog[]
+
+  @@index([roleId])
+  @@map("users")
+}
+
+/// 3. Dynamic Alerting Rules (hot-reloaded by alert-service via Redis Pub/Sub `rules:updated`)
+model AlertRule {
+  id            String   @id @default(uuid()) @db.Uuid
+  ruleName      String   @unique @map("rule_name") @db.VarChar(160)
+  conditionExpr String   @map("condition_expr") @db.Text
+  severity      String   @db.VarChar(20)
+  threshold     Int      @default(1)
+  windowSeconds Int      @default(60) @map("window_seconds")
+  notifyChannel String   @default("TELEGRAM") @map("notify_channel") @db.VarChar(30)
+  isEnabled     Boolean  @default(true) @map("is_enabled")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  incidents Incident[]
+
+  @@index([isEnabled, severity])
+  @@map("alert_rules")
+}
+
+/// 4. Deduplicated Incident Records (Redis SET NX EX 60s grouping)
+model Incident {
+  id            String    @id @default(uuid()) @db.Uuid
+  ruleId        String    @map("rule_id") @db.Uuid
+  serviceName   String    @map("service_name") @db.VarChar(120)
+  host          String    @db.VarChar(120)
+  errorCode     String?   @map("error_code") @db.VarChar(80)
+  incidentCount Int       @default(1) @map("incident_count")
+  status        String    @default("OPEN") @db.VarChar(20)
+  triggeredAt   DateTime  @default(now()) @map("triggered_at") @db.Timestamptz(6)
+  traceId       String?   @map("trace_id") @db.VarChar(128)
+  message       String?   @db.Text
+  resolvedAt    DateTime? @map("resolved_at") @db.Timestamptz(6)
+
+  rule AlertRule @relation(fields: [ruleId], references: [id], onDelete: Cascade)
+
+  @@index([status, triggeredAt(sort: Desc)])
+  @@index([ruleId])
+  @@index([serviceName, host])
+  @@map("incidents")
+}
+
+/// 5. Daily Batch Operational Report Metadata (aggregated strictly from Elasticsearch)
+model DailyReport {
+  id            String   @id @default(uuid()) @db.Uuid
+  reportDate    DateTime @unique @map("report_date") @db.Date
+  totalLogs     BigInt   @map("total_logs")
+  errorRate     Float    @map("error_rate")
+  slaPercentage Float    @map("sla_percentage")
+  reportFileUrl String?  @map("report_file_url") @db.VarChar(512)
+  summaryJson   Json?    @map("summary_json") @db.JsonB
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([reportDate(sort: Desc)])
+  @@map("daily_reports")
+}
+
+/// 6. Security & Configuration Audit Trail (BIGSERIAL PK)
+model AuditLog {
+  id             BigInt   @id @default(autoincrement())
+  userId         String?  @map("user_id") @db.Uuid
+  action         String   @db.VarChar(80)
+  targetResource String   @map("target_resource") @db.VarChar(160)
+  ipAddress      String?  @map("ip_address") @db.VarChar(64)
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt(sort: Desc)])
+  @@index([userId])
+  @@map("audit_logs")
+}

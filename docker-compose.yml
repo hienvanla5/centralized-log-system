@@ -1,0 +1,188 @@
+# ==============================================================================
+# CSLA Demo Infrastructure & Services Stack (Table 3.8 & Appendix B)
+# Memory budget engineered for ~14 GB RAM host (~4.5 - 5.2 GB total ceiling)
+# ==============================================================================
+
+name: csla
+
+services:
+  # ----------------------------------------------------------------------------
+  # 1. Admin Database: PostgreSQL 16 (6 Admin Tables ONLY — BR-01 Isolation)
+  # ----------------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: csla-postgres
+    restart: unless-stopped
+    mem_limit: 256m
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-csla_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-csla_admin_pass_2026}
+      POSTGRES_DB: ${POSTGRES_DB:-csla_admin_db}
+    ports:
+      - "${POSTGRES_HOST_PORT:-5433}:5432"
+    volumes:
+      - csla_pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-csla_admin} -d ${POSTGRES_DB:-csla_admin_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - csla-net
+
+  # ----------------------------------------------------------------------------
+  # 2. In-Memory Cache & Atomic Dedup Lock: Redis 7 (TTL 30s / 60s — ADR-04)
+  # ----------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: csla-redis
+    restart: unless-stopped
+    mem_limit: 128m
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "96mb", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "6379:6379"
+    volumes:
+      - csla_redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+    networks:
+      - csla-net
+
+  # ----------------------------------------------------------------------------
+  # 3. Distributed Event Buffer: Apache Kafka 3.7 KRaft (No ZooKeeper — ADR-02)
+  #    Dual listeners: kafka:9092 (Docker internal) & localhost:29092 (Host CLI)
+  # ----------------------------------------------------------------------------
+  kafka:
+    image: apache/kafka:3.7.0
+    container_name: csla-kafka
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      CLUSTER_ID: "MkU3OEVBNTcwNTJENDM2Qk"
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: "broker,controller"
+      KAFKA_CONTROLLER_QUORUM_VOTERS: "1@kafka:9093"
+      KAFKA_LISTENERS: "PLAINTEXT://:9092,EXTERNAL://:29092,CONTROLLER://:9093"
+      KAFKA_ADVERTISED_LISTENERS: "PLAINTEXT://kafka:9092,EXTERNAL://localhost:29092"
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: "CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,EXTERNAL:PLAINTEXT"
+      KAFKA_CONTROLLER_LISTENER_NAMES: "CONTROLLER"
+      KAFKA_INTER_BROKER_LISTENER_NAME: "PLAINTEXT"
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_NUM_PARTITIONS: 3
+      KAFKA_LOG_RETENTION_HOURS: 24
+      KAFKA_HEAP_OPTS: ${KAFKA_HEAP_OPTS:--Xms256m -Xmx512m}
+    ports:
+      - "29092:29092"
+    volumes:
+      - csla_kafka_data:/tmp/kraft-combined-logs
+    healthcheck:
+      test: ["CMD-SHELL", "/opt/kafka/bin/kafka-broker-api-versions.sh --bootstrap-server localhost:9092 > /dev/null 2>&1"]
+      interval: 10s
+      timeout: 10s
+      retries: 15
+      start_period: 20s
+    networks:
+      - csla-net
+
+  kafka-init:
+    image: apache/kafka:3.7.0
+    container_name: csla-kafka-init
+    restart: "no"
+    mem_limit: 256m
+    depends_on:
+      kafka:
+        condition: service_healthy
+    entrypoint:
+      - /bin/sh
+      - -c
+      - |
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic raw-logs --partitions 3 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --create --if-not-exists --topic dead-letter-queue --partitions 1 --replication-factor 1
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic raw-logs
+        /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:9092 --describe --topic dead-letter-queue
+    networks:
+      - csla-net
+
+  # ----------------------------------------------------------------------------
+  # 4. Log Search & Storage Cluster: Elasticsearch 8.12.2 + Auto-ILM (ADR-03)
+  # ----------------------------------------------------------------------------
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.12.2
+    container_name: csla-elasticsearch
+    restart: unless-stopped
+    mem_limit: 1536m
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false
+      - xpack.security.http.ssl.enabled=false
+      - ES_JAVA_OPTS=${ES_JAVA_OPTS:--Xms512m -Xmx1g}
+      - cluster.routing.allocation.disk.threshold_enabled=true
+      - cluster.routing.allocation.disk.watermark.low=85%
+      - cluster.routing.allocation.disk.watermark.high=90%
+      - cluster.routing.allocation.disk.watermark.flood_stage=95%
+    ports:
+      - "9200:9200"
+    volumes:
+      - csla_es_data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:9200/_cluster/health || exit 1"]
+      interval: 15s
+      timeout: 10s
+      retries: 20
+      start_period: 30s
+    networks:
+      - csla-net
+
+  elasticsearch-init:
+    image: curlimages/curl:8.6.0
+    container_name: csla-elasticsearch-init
+    restart: "no"
+    mem_limit: 64m
+    depends_on:
+      elasticsearch:
+        condition: service_healthy
+    volumes:
+      - ./infra/elasticsearch/init-es-ilm.sh:/init-es-ilm.sh:ro
+    entrypoint: ["/bin/sh", "/init-es-ilm.sh"]
+    networks:
+      - csla-net
+
+  # ----------------------------------------------------------------------------
+  # 5. Lightweight Log Collector: Fluent Bit (Disk Buffer <= 500MB, RAM <= 150MB)
+  #    Hard caps enforce NFR-03 (CPU <= 3% of 12-core host, RAM <= 150 MB)
+  # ----------------------------------------------------------------------------
+  fluent-bit:
+    image: fluent/fluent-bit:3.0
+    container_name: csla-fluent-bit
+    restart: unless-stopped
+    mem_limit: 150m
+    cpus: "0.30"
+    depends_on:
+      kafka-init:
+        condition: service_completed_successfully
+    ports:
+      - "2020:2020"
+    volumes:
+      - ./infra/fluent-bit/fluent-bit.conf:/fluent-bit/etc/fluent-bit.conf:ro
+      - ./infra/fluent-bit/parsers.conf:/fluent-bit/etc/parsers.conf:ro
+      - ./infra/sample-logs:/var/log/csla:ro
+      - csla_fluentbit_buffer:/fluent-bit/buffer
+    networks:
+      - csla-net
+
+networks:
+  csla-net:
+    driver: bridge
+
+volumes:
+  csla_pg_data:
+  csla_redis_data:
+  csla_kafka_data:
+  csla_es_data:
+  csla_fluentbit_buffer:

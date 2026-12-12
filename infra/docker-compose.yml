@@ -1,0 +1,4 @@
+# Reference wrapper matching Report Section 3.4.3a (`infra/docker-compose.yml`)
+# Single source of truth lives in the repository root `docker-compose.yml` (Appendix B).
+include:
+  - ../docker-compose.yml

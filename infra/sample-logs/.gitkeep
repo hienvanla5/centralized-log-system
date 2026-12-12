@@ -1,0 +1,2 @@
+# Directory mounted into Fluent Bit (/var/log/csla) for TC-F01 local disk buffer testing.
+# Generated *.log files are ignored by .gitignore.

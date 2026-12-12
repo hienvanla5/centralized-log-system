@@ -7,15 +7,15 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 2 (Sprint 2B — Hạ tầng Docker)`
-- **Tổng tiến độ:** **`8 / 64 Tasks`** (`12.5%`) | **`19 / 200 Story Points`** (`9.5%`)
-- **Cập nhật lần cuối:** `2026-12-12 20:35`
+- **Giai đoạn đang mở:** `Đợt 3 (Sprint 2C — Khung App & CSDL)`
+- **Tổng tiến độ:** **`13 / 64 Tasks`** (`20.3%`) | **`34 / 200 Story Points`** (`17.0%`)
+- **Cập nhật lần cuối:** `2026-12-12 21:08`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
 | Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tasks - Infra & Testing** | 18 | 2 | 0 | 16 | `5 / 49 SP` | 11.1% |
+| **Tasks - Infra & Testing** | 18 | 7 | 0 | 11 | `20 / 49 SP` | 38.9% |
 | **Tasks - Stream & Worker** | 18 | 4 | 0 | 14 | `10 / 59 SP` | 22.2% |
 | **Tasks - API & Storage** | 19 | 1 | 0 | 18 | `2 / 65 SP` | 5.3% |
 | **Tasks - Web Dashboard** | 9 | 1 | 0 | 8 | `2 / 27 SP` | 11.1% |
@@ -28,8 +28,10 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`INF-003`** | Đợt 2 | Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB) | La Văn Hiến | 3 | `INF-004`, `INF-005` |
+| **`API-002`** | Đợt 3 | Khởi tạo apps/api-service (NestJS Modular 3 lớp), cấu hình ValidationPipe, Winston Logger & Singleton Clients | La Văn Hiến | 3 | `API-003` |
 | **`WEB-002`** | Đợt 3 | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | La Văn Hiến | 3 | `WEB-003` |
+| **`INF-008`** | Đợt 4 | Xây dựng khung CLI apps/log-generator (TypeScript) sinh mẫu log đa định dạng cho 100–500 máy chủ giả lập | La Văn Hiến | 3 | `INF-009` |
+| **`STR-014`** | Đợt 4 | Khởi tạo apps/log-worker-service & cấu hình Kafka Consumer Group tối ưu thời gian Failover <= 15 giây | La Văn Hiến | 3 | `STR-015`, `API-016` |
 
 ---
 
@@ -59,11 +61,11 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 2 (Sprint 2B — Hạ tầng Docker)
 *Dựng Docker Compose (~5GB RAM), Kafka KRaft, ES 8.x + ILM, Postgres 16, Redis 7 & Fluent Bit*
 
-- [ ] **INF-003** | Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-001, INF-002`
-- [ ] **INF-004** | Cấu hình Apache Kafka 3.7 chế độ KRaft (không ZooKeeper), dual-listener (9092/29092) & khởi tạo topics | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-003`
-- [ ] **INF-005** | Cấu hình containers Elasticsearch 8.x (Heap 1GB), PostgreSQL 16, Redis 7 kèm volumes & tệp .env.example | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-003`
-- [ ] **INF-006** | Cấu hình Fluent Bit (fluent-bit.conf, parsers.conf) bật đệm đĩa cục bộ <= 500 MB & giới hạn RAM <= 150 MB | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-004`
-- [ ] **INF-007** | Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-* | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-005, STR-012`
+- [x] **INF-003** | Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-001, INF-002`
+- [x] **INF-004** | Cấu hình Apache Kafka 3.7 chế độ KRaft (không ZooKeeper), dual-listener (9092/29092) & khởi tạo topics | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-003`
+- [x] **INF-005** | Cấu hình containers Elasticsearch 8.x (Heap 1GB), PostgreSQL 16, Redis 7 kèm volumes & tệp .env.example | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-003`
+- [x] **INF-006** | Cấu hình Fluent Bit (fluent-bit.conf, parsers.conf) bật đệm đĩa cục bộ <= 500 MB & giới hạn RAM <= 150 MB | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-004`
+- [x] **INF-007** | Viết script init-es-ilm.sh tự động nạp chính sách Elasticsearch ILM 4 tầng & Index Template logs-* | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-005, STR-012`
 
 ### Đợt 3 (Sprint 2C — Khung App & CSDL)
 *Khởi tạo khung api-service, Prisma 6 bảng + Seed 3 vai trò RBAC & khung web-dashboard*
@@ -154,3 +156,8 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 20:33 | `INF-002` | La Văn Hiến | Đã tạo package.json (npm workspaces), tsconfig.base.json, cập nhật README.md; PASS npm install && tsc 5.9.3 |
 | 2026-12-12 20:34 | `STR-001` | La Văn Hiến | Đã tạo gói @csla/shared (DTO 9 trường Bảng 3.10 + hằng số Kafka/Redis/RBAC); PASS npm run build --workspace=shared |
 | 2026-12-12 20:35 | `STR-013` | La Văn Hiến | Đã tạo PiiMasker tuyến tính O(n) + 4/4 unit test PASS (10.000 dòng/22.2ms, raw_masked=true) |
+| 2026-12-12 20:41 | `INF-003` | La Văn Hiến | Đã tạo docker-compose.yml (~5GB RAM ceiling) + infra/docker-compose.yml; PASS docker compose config --quiet |
+| 2026-12-12 20:46 | `INF-004` | La Văn Hiến | Kafka 3.7 KRaft Healthy (422MiB/1GiB), dual-listener 9092/29092, auto-created raw-logs (3p) & dead-letter-queue (1p) |
+| 2026-12-12 20:46 | `INF-006` | La Văn Hiến | Fluent Bit 3.0 Up (10.14MiB/150MiB, 0.23% CPU), storage_strategy=filesystem (500M), verified live push to Kafka raw-logs |
+| 2026-12-12 21:08 | `INF-005` | La Văn Hiến | Elasticsearch 8.12.2 (1.02GiB/1.5GiB), Postgres 16 (39.8MiB, host :5433), Redis 7 (16.1MiB) đều Healthy; đã tạo .env.example |
+| 2026-12-12 21:08 | `INF-007` | La Văn Hiến | init-es-ilm.sh Exited(0): nạp csla-ilm-policy 4 tầng, csla-logs-template (priority 500, 9 trường) & csla-logs-cold-template (best_compression) |

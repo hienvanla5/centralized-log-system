@@ -7,16 +7,16 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 1 (Sprint 2A — Nền tảng gốc)`
-- **Tổng tiến độ:** **`5 / 64 Tasks`** (`7.8%`) | **`10 / 200 Story Points`** (`5.0%`)
-- **Cập nhật lần cuối:** `2026-12-12 18:15`
+- **Giai đoạn đang mở:** `Đợt 2 (Sprint 2B — Hạ tầng Docker)`
+- **Tổng tiến độ:** **`8 / 64 Tasks`** (`12.5%`) | **`19 / 200 Story Points`** (`9.5%`)
+- **Cập nhật lần cuối:** `2026-12-12 20:35`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
 | Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tasks - Infra & Testing** | 18 | 1 | 0 | 17 | `2 / 49 SP` | 5.6% |
-| **Tasks - Stream & Worker** | 18 | 2 | 0 | 16 | `4 / 59 SP` | 11.1% |
+| **Tasks - Infra & Testing** | 18 | 2 | 0 | 16 | `5 / 49 SP` | 11.1% |
+| **Tasks - Stream & Worker** | 18 | 4 | 0 | 14 | `10 / 59 SP` | 22.2% |
 | **Tasks - API & Storage** | 19 | 1 | 0 | 18 | `2 / 65 SP` | 5.3% |
 | **Tasks - Web Dashboard** | 9 | 1 | 0 | 8 | `2 / 27 SP` | 11.1% |
 
@@ -28,7 +28,8 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`INF-002`** | Đợt 1 | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | La Văn Hiến | 3 | `STR-001`, `INF-003`, `WEB-002` |
+| **`INF-003`** | Đợt 2 | Thiết kế docker-compose.yml tổng thể kèm healthcheck, mạng nội bộ csla-net & giới hạn cứng RAM (~5 GB) | La Văn Hiến | 3 | `INF-004`, `INF-005` |
+| **`WEB-002`** | Đợt 3 | Khởi tạo apps/web-dashboard (React 18 + TypeScript + Vite + TailwindCSS + Recharts), Axios Client & Sidebar RBAC | La Văn Hiến | 3 | `WEB-003` |
 
 ---
 
@@ -51,9 +52,9 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 1 (Sprint 2A — Nền tảng gốc)
 *Khởi tạo Monorepo TypeScript & gói dùng chung @csla/shared (DTOs + PII Masking)*
 
-- [ ] **INF-002** | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-001, INF-001`
-- [ ] **STR-001** | Xây dựng gói shared/dtos định nghĩa RawLogEvent, NormalizedLogDocument (Bảng 3.10) & hằng số Kafka Topics | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-002, STR-012`
-- [ ] **STR-013** | Xây dựng PiiMasker trong shared/masking dùng Regex tuyến tính che 100% password, token, email, SĐT thành *** | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001`
+- [x] **INF-002** | Khởi tạo cấu trúc Monorepo TypeScript (package.json workspaces, tsconfig.base.json, .gitignore, README.md) | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-001, INF-001`
+- [x] **STR-001** | Xây dựng gói shared/dtos định nghĩa RawLogEvent, NormalizedLogDocument (Bảng 3.10) & hằng số Kafka Topics | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-002, STR-012`
+- [x] **STR-013** | Xây dựng PiiMasker trong shared/masking dùng Regex tuyến tính che 100% password, token, email, SĐT thành *** | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-001`
 
 ### Đợt 2 (Sprint 2B — Hạ tầng Docker)
 *Dựng Docker Compose (~5GB RAM), Kafka KRaft, ES 8.x + ILM, Postgres 16, Redis 7 & Fluent Bit*
@@ -150,3 +151,6 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | Ngày giờ | Mã Task | Người thực hiện | Tóm tắt kết quả & Kiểm chứng |
 | :--- | :---: | :---: | :--- |
 | 2026-12-12 | `API-001`, `STR-002`, `STR-012`, `WEB-001`, `INF-001` | La Văn Hiến | Hoàn tất đặc tả kiến trúc, CSDL, giao diện & ma trận 15 kịch bản kiểm thử trong Báo cáo; khởi tạo kế hoạch WBS Excel & `docs/wbs/`. |
+| 2026-12-12 20:33 | `INF-002` | La Văn Hiến | Đã tạo package.json (npm workspaces), tsconfig.base.json, cập nhật README.md; PASS npm install && tsc 5.9.3 |
+| 2026-12-12 20:34 | `STR-001` | La Văn Hiến | Đã tạo gói @csla/shared (DTO 9 trường Bảng 3.10 + hằng số Kafka/Redis/RBAC); PASS npm run build --workspace=shared |
+| 2026-12-12 20:35 | `STR-013` | La Văn Hiến | Đã tạo PiiMasker tuyến tính O(n) + 4/4 unit test PASS (10.000 dòng/22.2ms, raw_masked=true) |

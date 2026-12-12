@@ -1,0 +1,26 @@
+{
+  "name": "centralized-log-system",
+  "version": "1.0.0",
+  "description": "Centralized Server Log Analytics & Alerting System (CSLA - Project 78219)",
+  "private": true,
+  "workspaces": [
+    "shared",
+    "apps/*"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "scripts": {
+    "build:shared": "npm run build --workspace=shared",
+    "test:shared": "npm test --workspace=shared",
+    "build": "npm run build --workspaces --if-present",
+    "log-generator": "npm run start --workspace=apps/log-generator --",
+    "verify:ch5": "npx tsx scripts/verify-ch5.ts",
+    "wbs:next": "python .agents/skills/execute-wbs-task/scripts/check_task_ready.py --next",
+    "wbs:sync": "python .agents/skills/execute-wbs-task/scripts/sync_state_to_xlsx.py"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "typescript": "^5.7.2"
+  }
+}

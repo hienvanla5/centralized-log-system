@@ -53,3 +53,37 @@ centralized-log-system/
 
 - Xem lộ trình thực thi 10 Đợt (DAG): [docs/wbs/ROADMAP.md](./docs/wbs/ROADMAP.md)
 - Xem tiến độ hiện tại & các task sẵn sàng làm ngay: [STATE.md](./STATE.md)
+
+---
+
+## 4. Hướng dẫn Cài đặt & Lệnh Vận hành Nhanh (Khớp Phụ lục B)
+
+### Yêu cầu môi trường tối thiểu
+- **Node.js `>= 20 LTS`** (đã kiểm chứng trên Node v24.19 / npm 10.9)
+- **Docker Engine `v24+`** & **Docker Compose `v2+`** (máy cá nhân RAM `>= 8–16 GB`, cụm container giới hạn trần ~`5 GB RAM`)
+
+### Các lệnh cốt lõi tại thư mục gốc
+
+```powershell
+# 1. Cài đặt dependencies Monorepo & biên dịch gói dùng chung @csla/shared
+npm install
+npm run build:shared
+npm run test:shared
+
+# 2. Khởi chạy toàn bộ cụm Demo bằng Docker Compose (sau khi hoàn tất Đợt 2 & 8)
+Copy-Item .env.example .env
+docker compose up -d --build
+docker compose ps
+
+# 3. Kích hoạt công cụ giả lập tải bão log 100.000 sự kiện/phút (sau Đợt 4)
+npm run log-generator -- --rate=100000 --fatal-burst=true
+
+# 4. Chạy bộ kiểm thử tự động & xuất báo cáo số liệu Chương 5 (sau Đợt 9)
+npm run verify:ch5
+```
+
+### Tài khoản mẫu RBAC (Khớp Mục 5.1.2)
+- **Admin:** `admin` / `Admin@2026!`
+- **Kỹ sư SRE/Dev:** `engineer` / `Eng@2026!`
+- **Quản lý (Manager):** `manager` / `Mgr@2026!`
+

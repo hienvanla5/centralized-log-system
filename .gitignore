@@ -1,0 +1,117 @@
+# ==============================================================================
+# CSLA Monorepo (.gitignore)
+# Hệ thống phân tích log máy chủ tập trung (Mã đề tài: 78219)
+# ==============================================================================
+
+# 1. Thư viện phụ thuộc nặng (Node.js / TypeScript / Python)
+node_modules/
+jspm_packages/
+bower_components/
+.pnpm-store/
+.npm/
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/sdks
+!.yarn/versions
+.pnp.*
+
+# Python (cho các script tự động hóa / kiểm thử)
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.pytest_cache/
+
+# 2. Kết quả biên dịch & Bộ đệm Build (NestJS / Vite / TypeScript)
+dist/
+build/
+out/
+.nest/
+.vite/
+.turbo/
+*.tsbuildinfo
+coverage/
+.nyc_output/
+
+# 3. Dữ liệu nhạy cảm, Biến môi trường & Khóa bảo mật (Secrets & Credentials)
+# (Tuyệt đối không đẩy TELEGRAM_BOT_TOKEN, JWT_SECRET, SMTP_PASS, ELASTIC_PASSWORD thật)
+.env
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+
+*.pem
+*.key
+*.crt
+*.csr
+*.p12
+*.pfx
+*.jks
+secrets/
+*credentials*.json
+*service-account*.json
+
+# 4. File nhật ký nặng, Bộ đệm đĩa Fluent Bit & Volume Dữ liệu Hạ tầng
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# Dữ liệu sinh tải & buffer cục bộ khi chạy Demo / Benchmark Chương 5
+infra/sample-logs/*.log
+infra/sample-logs/*.jsonl
+infra/fluent-bit/buffer/
+fluent-bit-buffer/
+
+# Dữ liệu ổ đĩa của Docker Volumes (Kafka, Elasticsearch, PostgreSQL, Redis)
+data/
+docker-data/
+volumes/
+esdata/
+pgdata/
+kafka-data/
+redis-data/
+*.rdb
+*.dump
+*.sqlite
+*.sqlite3
+*.db
+
+# Tệp báo cáo PDF/Excel kết xuất tự động lúc runtime (Batch Cron 01:00 AM)
+storage/
+exports/
+reports-output/
+tmp/
+temp/
+
+# 5. Tệp nén dung lượng lớn & Tệp khóa tạm (Office / OS / IDE)
+*.zip
+*.tar.gz
+*.tgz
+*.rar
+*.7z
+
+# Khóa tạm khi đang mở Word / Excel / PowerPoint (giữ nguyên file .docx, .xlsx gốc)
+~$*
+*.tmp
+*.bak
+*.swp
+*.swo
+
+# Hệ điều hành & Trình soạn thảo
+.DS_Store
+Thumbs.db
+Desktop.ini
+.idea/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json

@@ -5,7 +5,7 @@
   "private": true,
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "test": "tsx --test src/auth/guards.spec.ts src/logs/logs.service.spec.ts",
+    "test": "tsx --test src/auth/guards.spec.ts src/logs/logs.service.spec.ts src/rules/rules.service.spec.ts src/observability/observability.service.spec.ts",
     "start": "node dist/main.js",
     "start:dev": "tsx watch src/main.ts",
     "prisma:generate": "prisma generate --schema=prisma/schema.prisma",
@@ -20,12 +20,16 @@
     "@nestjs/core": "^10.4.15",
     "@nestjs/jwt": "^10.2.0",
     "@nestjs/platform-express": "^10.4.15",
+    "@nestjs/schedule": "^4.1.2",
     "@prisma/client": "^5.22.0",
     "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.1",
+    "exceljs": "^4.4.0",
     "ioredis": "^5.4.2",
     "kafkajs": "^2.2.4",
+    "nodemailer": "^6.10.1",
+    "pdfkit": "^0.15.2",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.1",
     "winston": "^3.17.0"
@@ -33,6 +37,8 @@
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
     "@types/express": "^5.0.0",
+    "@types/nodemailer": "^6.4.24",
+    "@types/pdfkit": "^0.13.9",
     "prisma": "^5.22.0",
     "tsx": "^4.19.2"
   }

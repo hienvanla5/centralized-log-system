@@ -7,17 +7,17 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 7 (Sprint 5A — Báo cáo & Giám sát)`
-- **Tổng tiến độ:** **`41 / 64 Tasks`** (`64.1%`) | **`126 / 200 Story Points`** (`63.0%`)
-- **Cập nhật lần cuối:** `2026-12-12 22:11`
+- **Giai đoạn đang mở:** `Đợt 8 (Sprint 5B — Đóng gói Toàn hệ thống)`
+- **Tổng tiến độ:** **`50 / 64 Tasks`** (`78.1%`) | **`160 / 200 Story Points`** (`80.0%`)
+- **Cập nhật lần cuối:** `2026-12-13 09:21`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
 | Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Tasks - Infra & Testing** | 18 | 10 | 0 | 8 | `28 / 49 SP` | 55.6% |
-| **Tasks - Stream & Worker** | 18 | 15 | 0 | 3 | `48 / 59 SP` | 83.3% |
-| **Tasks - API & Storage** | 19 | 10 | 0 | 9 | `32 / 65 SP` | 52.6% |
+| **Tasks - Stream & Worker** | 18 | 16 | 0 | 2 | `52 / 59 SP` | 88.9% |
+| **Tasks - API & Storage** | 19 | 18 | 0 | 1 | `62 / 65 SP` | 94.7% |
 | **Tasks - Web Dashboard** | 9 | 6 | 0 | 3 | `18 / 27 SP` | 66.7% |
 
 ---
@@ -28,11 +28,9 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`API-011`** | Đợt 7 | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | La Văn Hiến | 3 | `STR-010` |
-| **`API-012`** | Đợt 7 | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | La Văn Hiến | 4 | `API-013` |
-| **`API-015`** | Đợt 7 | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | La Văn Hiến | 3 | `WEB-008` |
-| **`API-016`** | Đợt 7 | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | La Văn Hiến | 4 | `API-018` |
-| **`API-017`** | Đợt 7 | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | La Văn Hiến | 4 | `API-018` |
+| **`WEB-007`** | Đợt 8 | Xây dựng trang Dashboard Tổng quan & Pipeline Observability (/observability) tự động cập nhật mỗi <= 10 giây | La Văn Hiến | 4 | `INF-011` |
+| **`WEB-008`** | Đợt 8 | Xây dựng giao diện Tạo/Sửa/Bật tắt quy tắc cảnh báo động (/rules) và bảng trực quan hóa 4 tầng chính sách ILM | La Văn Hiến | 3 | `INF-011` |
+| **`WEB-009`** | Đợt 8 | Xây dựng giao diện Báo cáo Ngày (/reports) hiển thị SLA %, Top dịch vụ/mã lỗi, nút tổng hợp ngay & tải PDF/Excel | La Văn Hiến | 2 | `INF-011` |
 
 ---
 
@@ -115,15 +113,15 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 7 (Sprint 5A — Báo cáo & Giám sát)
 *Hot-reload quy tắc 0s downtime, Cron Báo cáo PDF/Excel, ILM API & Pipeline Observability API*
 
-- [ ] **STR-010** | Hiện thực subscriber lắng nghe Redis Pub/Sub (rules:updated) trên alert-service để nạp lại rule 0s downtime | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-005, API-011`
-- [ ] **API-011** | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-007`
-- [ ] **API-012** | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-017`
-- [ ] **API-013** | Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-012`
-- [ ] **API-014** | Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf|xlsx phục vụ 3 vai trò RBAC | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-013`
-- [ ] **API-015** | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006, INF-007`
-- [ ] **API-016** | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-004, STR-014`
-- [ ] **API-017** | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-016, STR-017`
-- [ ] **API-018** | Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-016, API-017`
+- [x] **STR-010** | Hiện thực subscriber lắng nghe Redis Pub/Sub (rules:updated) trên alert-service để nạp lại rule 0s downtime | `SP:4` | `Owner:La Văn Hiến` | `Deps:STR-005, API-011`
+- [x] **API-011** | Xây dựng GET/POST /api/v1/alert-rules & PUT /api/v1/alert-rules/:id kèm phát sự kiện Redis Pub/Sub rules:updated | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-007`
+- [x] **API-012** | Xây dựng BatchReportCronService chạy tổng hợp thống kê ngày độc lập trên Elasticsearch (0% chạm DB nghiệp vụ) | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-017`
+- [x] **API-013** | Hiện thực module sinh tệp báo cáo vận hành chuẩn định dạng PDF và Excel (.xlsx) kèm gửi thông báo email | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-012`
+- [x] **API-014** | Xây dựng GET /api/v1/reports/daily và GET /api/v1/reports/:id/export?format=pdf|xlsx phục vụ 3 vai trò RBAC | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-013`
+- [x] **API-015** | Xây dựng endpoint truy vấn cấu hình chính sách csla-ilm-policy và kích hoạt mô phỏng nén Cold cho kiểm thử Demo | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-006, INF-007`
+- [x] **API-016** | Xây dựng KafkaLagCollector kết nối Kafka Admin API đọc offset hiện tại để tính Queue Backlog & tốc độ tiếp nhận | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-004, STR-014`
+- [x] **API-017** | Xây dựng StorageHealthCollector đọc dung lượng đĩa/shard từ Elasticsearch Stats API và bộ đếm lỗi parse/DLQ từ Redis | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-006, STR-016, STR-017`
+- [x] **API-018** | Hoàn thiện endpoint GET /api/v1/observability/metrics kèm logic cảnh báo sức khỏe khi đĩa >= 80% hoặc nghẽn backlog | `SP:4` | `Owner:La Văn Hiến` | `Deps:API-016, API-017`
 
 ### Đợt 8 (Sprint 5B — Đóng gói Toàn hệ thống)
 *Giao diện Observability/Rules/Reports, Nginx Reverse Proxy (:3000) & Multi-stage Dockerfiles*
@@ -190,3 +188,4 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 22:07 | `WEB-004` | La Văn Hiến | LogExplorerPage + logs-api (full-text search, 5 filters, facets, Redis Cache HIT telemetry badge & Recharts stacked Timeline Histogram); tsc & vite build PASS |
 | 2026-12-12 22:11 | `WEB-005` | La Văn Hiến | LogDetailRow (.neu-inset Stack Trace + JSON + PII highlight + 1-click Filter by trace_id) & Telegram Deep-link URL auto-hydration; live Playwright browser E2E PASS (<= 3 clicks, 0 console errors, 0 horizontal overflow at 1366x768 & 1920x1080) |
 | 2026-12-12 22:11 | `WEB-006` | La Văn Hiến | IncidentsPage + incidents-api (4 Soft UI KPIs, dedup '100 log -> 1 cảnh báo' badge, RBAC read-only for MANAGER, PATCH status & 1-click Xem log for ADMIN/SRE_DEV); live Playwright browser E2E PASS |
+| 2026-12-13 09:21 | `API-011`, `STR-010`, `API-012`, `API-013`, `API-014`, `API-015`, `API-016`, `API-017`, `API-018` | La Văn Hiến | Wave 7 PASS: 19/19 unit tests + live E2E (Hot-reload 1-2ms 0s downtime, TC-F09 403, Batch ES report 26ms + PDF 4.5KB/XLSX 9.7KB, Cold ILM compression 73.61% vs raw / 42.62% vs Hot, Observability 5s interval <=10s SLA) |

@@ -58,7 +58,7 @@ function escapeWildcardValue(value: string): string {
 @Injectable()
 export class ElasticsearchSearchAdapter {
   private readonly logger = new Logger(ElasticsearchSearchAdapter.name);
-  private readonly indexPattern = `${ELASTICSEARCH_CONSTANTS.INDEX_PREFIX}*`;
+  private readonly indexPattern = `${ELASTICSEARCH_CONSTANTS.INDEX_PREFIX}*,-logs-cold-sim-*`;
 
   constructor(private readonly esClientService: ElasticsearchClientService) {}
 

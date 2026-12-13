@@ -50,6 +50,7 @@ export class HotPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
       groupId: KAFKA_CONSUMER_GROUPS.ALERT_HOT_PATH,
       sessionTimeout: 10000,
       heartbeatInterval: 3000,
+      maxWaitTimeInMs: 100,
     });
 
     this.logger.log(
@@ -70,9 +71,15 @@ export class HotPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
       .run({
         autoCommit: true,
         eachBatchAutoResolve: true,
-        eachBatch: async ({ batch, isRunning, isStale }) => {
+        partitionsConsumedConcurrently: 3,
+        eachBatch: async ({ batch, heartbeat, isRunning, isStale }) => {
+          let processedInBatch = 0;
           for (const message of batch.messages) {
             if (!isRunning() || isStale()) break;
+            processedInBatch += 1;
+            if (processedInBatch % 500 === 0) {
+              await heartbeat();
+            }
             if (!message.value) continue;
 
             const rawText = message.value.toString('utf8');

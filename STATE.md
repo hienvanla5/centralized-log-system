@@ -7,17 +7,17 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 9 (Sprint 6 — Kiểm thử Chương 5 & Nghiệm thu)`
-- **Tổng tiến độ:** **`55 / 64 Tasks`** (`85.9%`) | **`174 / 200 Story Points`** (`87.0%`)
-- **Cập nhật lần cuối:** `2026-12-13 09:43`
+- **Giai đoạn đang mở:** `Hoàn tất toàn bộ 10 Đợt (100%)`
+- **Tổng tiến độ:** **`64 / 64 Tasks`** (`100.0%`) | **`200 / 200 Story Points`** (`100.0%`)
+- **Cập nhật lần cuối:** `2026-12-13 10:13`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
 | Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tasks - Infra & Testing** | 18 | 12 | 0 | 6 | `33 / 49 SP` | 66.7% |
-| **Tasks - Stream & Worker** | 18 | 16 | 0 | 2 | `52 / 59 SP` | 88.9% |
-| **Tasks - API & Storage** | 19 | 18 | 0 | 1 | `62 / 65 SP` | 94.7% |
+| **Tasks - Infra & Testing** | 18 | 18 | 0 | 0 | `49 / 49 SP` | 100.0% |
+| **Tasks - Stream & Worker** | 18 | 18 | 0 | 0 | `59 / 59 SP` | 100.0% |
+| **Tasks - API & Storage** | 19 | 19 | 0 | 0 | `65 / 65 SP` | 100.0% |
 | **Tasks - Web Dashboard** | 9 | 9 | 0 | 0 | `27 / 27 SP` | 100.0% |
 
 ---
@@ -28,9 +28,7 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`STR-011`** | Đợt 9 | Thiết lập Bot qua @BotFather, tối ưu độ trễ cảnh báo toàn trình <= 30s dưới bão tải & kiểm chứng TC-F03, TC-F04 | La Văn Hiến | 4 | `INF-013` |
-| **`STR-018`** | Đợt 9 | Tinh chỉnh hiệu năng đọc/ghi song song nhiều phân vùng Kafka và phối hợp kiểm chứng TC-F02, TC-NFR02, TC-NFR05 | La Văn Hiến | 3 | `INF-013` |
-| **`API-019`** | Đợt 9 | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | La Văn Hiến | 3 | `INF-013` |
+| *(Trống)* | - | Toàn bộ 64/64 Tasks đã hoàn thành! | La Văn Hiến | 0 | Sẵn sàng bảo vệ |
 
 ---
 
@@ -135,15 +133,15 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 9 (Sprint 6 — Kiểm thử Chương 5 & Nghiệm thu)
 *Tự động đo kiểm TC-F01..09 & TC-NFR01..06, chụp Hình 5.1–5.4, xuất số liệu & diễn tập Demo*
 
-- [ ] **INF-013** | Viết script kiểm thử tự động 9 kịch bản chức năng Bảng 5.1 (TC-F01 đến TC-F09) | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-011, STR-018, API-019`
-- [ ] **INF-014** | Thực thi đo đạc hiệu năng độ trễ cảnh báo <= 30s (TC-NFR01) & chịu tải 100k/phút + Failover <= 15s (TC-NFR02) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-013`
-- [ ] **INF-015** | Đo cô lập tài nguyên Agent/DB (TC-NFR03), tải 50 tìm kiếm đồng thời p95 <= 3s (TC-NFR04) & 100% DLQ (TC-NFR05) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-013`
-- [ ] **INF-016** | Kiểm chứng tỷ lệ nén ILM >= 60%, Hot-reload 0s downtime, 100% PII masked (TC-NFR06) & xuất báo cáo số liệu | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-014, INF-015`
-- [ ] **INF-017** | Chụp bộ ảnh minh chứng Hình 5.1 – 5.4 và điền toàn bộ số đo thực tế vào Bảng 5.1, Bảng 5.2 & Phụ lục D | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-016`
-- [ ] **INF-018** | Chạy tích hợp End-to-End toàn hệ thống, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-017`
-- [ ] **STR-011** | Thiết lập Bot qua @BotFather, tối ưu độ trễ cảnh báo toàn trình <= 30s dưới bão tải & kiểm chứng TC-F03, TC-F04 | `SP:4` | `Owner:La Văn Hiến` | `Deps:INF-012, STR-010`
-- [ ] **STR-018** | Tinh chỉnh hiệu năng đọc/ghi song song nhiều phân vùng Kafka và phối hợp kiểm chứng TC-F02, TC-NFR02, TC-NFR05 | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-012, STR-016, STR-017`
-- [ ] **API-019** | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-012, API-018`
+- [x] **INF-013** | Viết script kiểm thử tự động 9 kịch bản chức năng Bảng 5.1 (TC-F01 đến TC-F09) | `SP:3` | `Owner:La Văn Hiến` | `Deps:STR-011, STR-018, API-019`
+- [x] **INF-014** | Thực thi đo đạc hiệu năng độ trễ cảnh báo <= 30s (TC-NFR01) & chịu tải 100k/phút + Failover <= 15s (TC-NFR02) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-013`
+- [x] **INF-015** | Đo cô lập tài nguyên Agent/DB (TC-NFR03), tải 50 tìm kiếm đồng thời p95 <= 3s (TC-NFR04) & 100% DLQ (TC-NFR05) | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-013`
+- [x] **INF-016** | Kiểm chứng tỷ lệ nén ILM >= 60%, Hot-reload 0s downtime, 100% PII masked (TC-NFR06) & xuất báo cáo số liệu | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-014, INF-015`
+- [x] **INF-017** | Chụp bộ ảnh minh chứng Hình 5.1 – 5.4 và điền toàn bộ số đo thực tế vào Bảng 5.1, Bảng 5.2 & Phụ lục D | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-016`
+- [x] **INF-018** | Chạy tích hợp End-to-End toàn hệ thống, đối chiếu 5 kịch bản ATAM & diễn tập kịch bản thuyết trình Demo | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-017`
+- [x] **STR-011** | Thiết lập Bot qua @BotFather, tối ưu độ trễ cảnh báo toàn trình <= 30s dưới bão tải & kiểm chứng TC-F03, TC-F04 | `SP:4` | `Owner:La Văn Hiến` | `Deps:INF-012, STR-010`
+- [x] **STR-018** | Tinh chỉnh hiệu năng đọc/ghi song song nhiều phân vùng Kafka và phối hợp kiểm chứng TC-F02, TC-NFR02, TC-NFR05 | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-012, STR-016, STR-017`
+- [x] **API-019** | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | `SP:3` | `Owner:La Văn Hiến` | `Deps:INF-012, API-018`
 
 ---
 
@@ -194,3 +192,9 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-13 09:32 | `WEB-009` | La Văn Hiến | Hoàn thiện DailyReportsPage.tsx (/reports) Soft UI: KPI SLA %, Top 10 mã lỗi Recharts, bảng SLA dịch vụ, nút Tổng hợp ngay & tải PDF (4528B) + Excel (9674B) qua JWT Blob cho cả Admin & Manager (TC-F07). Playwright PASS 0 lỗi. |
 | 2026-12-13 09:43 | `INF-011` | La Văn Hiến | Hoàn thiện infra/nginx/nginx.conf mở cổng :3000 phục vụ SPA fallback + proxy /api/v1/* -> api-service:4000, limit_req_zone 100r/s burst=100 nodelay trả HTTP 429 JSON. Kiểm chứng thực tế: 50/50 search đồng thời 200 (p95=411ms), burst 220 req chặn sớm 429 JSON, Playwright full-stack trên :3000 PASS 0 lỗi. |
 | 2026-12-13 09:43 | `INF-012` | La Văn Hiến | Hoàn thiện 5 Multi-stage Dockerfiles (Node 20 Alpine + Nginx 1.27 Alpine), .dockerignore & full-stack docker-compose.yml (log-worker-service hỗ trợ --scale). Kiểm chứng docker compose up -d --build: 9/9 container Up/Healthy, tổng RAM thực tế ~1.28 GB (trần mem_limit 3.90 GB <= 5.2 GB, fluent-bit 6.29 MiB / 0.15% CPU), container log-generator build & chạy sạch. |
+| 2026-12-13 09:57 | `STR-011`, `STR-018`, `API-019` | La Văn Hiến | Kiểm chứng toàn bộ 8 API Phụ lục C qua Nginx :3000: RBAC 3 vai trò (MANAGER 403 trên rules/search/obs), Observability 4.18s <= 10s, Redis Search Cache 117ms->21ms, PDF/XLSX hợp lệ |
+| 2026-12-13 10:03 | `INF-013` | La Văn Hiến | Xây dựng scripts/verify-ch5.ts và chạy PASS 9/9 kịch bản chức năng Bảng 5.1 (TC-F01..TC-F09): Fluent Bit 500/500 sau pause 30.1s, PII 4/4 định dạng 100%, Telegram dedup 442ms (100->1), ILM Cold 73.61%, Search Histogram, PDF/XLSX, Obs <=10s, Hot-reload 4ms & RBAC 403 |
+| 2026-12-13 10:05 | `INF-014`, `INF-015` | La Văn Hiến | PASS TC-NFR03 (Fluent Bit CPU 0.35% <= 3%, RAM 10.82 MB <= 150 MB, 6 bảng PG & 0% query log, báo cáo 0.09s), TC-NFR04 (50 concurrent search 50/50 HTTP 200, p95=262ms <= 3s, 40/50 cache hit), TC-NFR05 (Obs 6.17s <= 10s, DLQ đúng 1,000/1,000 & ES 9,000/9,000, 0 crash) |
+| 2026-12-13 10:08 | `INF-016` | La Văn Hiến | Hoàn tất npm run verify:ch5 (15/15 PASS trên 104,297 docs ES, nén ILM 72.03%, hot-reload 4ms, 100% PII masked, RAM 1.52GB) & xuất tự động docs/Ket-qua-kiem-thu-Chuong-5.md |
+| 2026-12-13 10:12 | `INF-017` | La Văn Hiến | Chụp và kiểm duyệt trực quan đủ 5 ảnh độ phân giải cao 2x tại docs/screenshots/ (fig-5-1-observability, fig-5-2-log-explorer, fig-5-3-incidents-dedup, fig-5-4a-rules-ilm, fig-5-4b-daily-reports) khớp Bảng 5.1, 5.2 & Phụ lục D |
+| 2026-12-13 10:13 | `INF-018` | La Văn Hiến | Nghiệm thu cuối toàn hệ thống 100% (64/64 tasks, 200/200 SP): 6/6 workspace build, 19/19 unit tests, 15/15 kiểm thử Chương 5 PASS, đối chiếu 5 kịch bản ATAM đạt, hoàn thiện README.md & kịch bản diễn tập bảo vệ 5 phút |

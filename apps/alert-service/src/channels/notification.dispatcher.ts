@@ -67,6 +67,22 @@ export class NotificationDispatcher {
         pipe.set('metrics:last_alert_latency_ms', String(delivered.deliveryLatencyMs));
         pipe.lpush('metrics:alert_latencies_ms', String(delivered.deliveryLatencyMs));
         pipe.ltrim('metrics:alert_latencies_ms', 0, 99);
+        pipe.lpush(
+          'metrics:alert_delivery_events',
+          JSON.stringify({
+            incidentId: payload.incidentId,
+            errorCode: payload.errorCode,
+            traceId: payload.traceId,
+            serviceName: payload.serviceName,
+            host: payload.host,
+            channel: delivered.channel,
+            deliveryLatencyMs: delivered.deliveryLatencyMs,
+            externalMessageId: delivered.externalMessageId ?? null,
+            deepLinkUrl: payload.deepLinkUrl,
+            deliveredAt: new Date().toISOString(),
+          }),
+        );
+        pipe.ltrim('metrics:alert_delivery_events', 0, 99);
       }
       await pipe.exec();
     } catch (err) {

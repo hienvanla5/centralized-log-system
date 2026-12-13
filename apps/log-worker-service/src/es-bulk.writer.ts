@@ -20,10 +20,15 @@ const MAX_RETRY_ATTEMPTS = 3;
  * - Flushes batches of 500 documents or every 1,000ms into daily time-series indices `logs-YYYY.MM.DD`.
  * - Applies backpressure at 5,000 queued docs to prevent container OOM under 100,000 events/min.
  */
+interface QueuedBulkEntry {
+  doc: NormalizedLogDocument;
+  docId?: string;
+}
+
 @Injectable()
 export class ElasticsearchBulkWriter implements OnModuleInit, OnModuleDestroy {
   private readonly logger = new Logger(ElasticsearchBulkWriter.name);
-  private buffer: NormalizedLogDocument[] = [];
+  private buffer: QueuedBulkEntry[] = [];
   private flushTimer: NodeJS.Timeout | null = null;
   private inflightFlush: Promise<number> | null = null;
 
@@ -58,11 +63,13 @@ export class ElasticsearchBulkWriter implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Enqueues a normalized document after enforcing mandatory PII masking (BR-04).
+   * Accepts an optional deterministic Kafka-derived `docId` (`topic-partition-offset`)
+   * so worker rebalance replay after crash is 100% idempotent (0% lost & 0% duplicated).
    * Applies natural backpressure if buffer reaches threshold.
    */
-  async enqueue(doc: NormalizedLogDocument): Promise<void> {
+  async enqueue(doc: NormalizedLogDocument, docId?: string): Promise<void> {
     const safeDoc = doc.raw_masked ? doc : PiiMasker.maskDocument(doc);
-    this.buffer.push(safeDoc);
+    this.buffer.push({ doc: safeDoc, docId });
 
     if (this.buffer.length >= MAX_BUFFER_BACKPRESSURE) {
       await this.flush();
@@ -73,9 +80,10 @@ export class ElasticsearchBulkWriter implements OnModuleInit, OnModuleDestroy {
 
   /**
    * Flushes all buffered documents in chunks of 500 via Elasticsearch `_bulk` API.
+   * Uses a while-loop async mutex so concurrent partition consumers never race drainBuffer().
    */
   async flush(): Promise<number> {
-    if (this.inflightFlush) {
+    while (this.inflightFlush) {
       await this.inflightFlush;
     }
     if (this.buffer.length === 0) {
@@ -103,15 +111,19 @@ export class ElasticsearchBulkWriter implements OnModuleInit, OnModuleDestroy {
     return totalIndexed;
   }
 
-  private async sendBulkWithRetry(docs: NormalizedLogDocument[]): Promise<number> {
-    if (docs.length === 0) return 0;
+  private async sendBulkWithRetry(entries: QueuedBulkEntry[]): Promise<number> {
+    if (entries.length === 0) return 0;
 
     const operations: Array<Record<string, unknown>> = [];
-    for (const doc of docs) {
+    for (const entry of entries) {
       // Defensive double-check: never write unmasked document to Elasticsearch
-      const masked = doc.raw_masked ? doc : PiiMasker.maskDocument(doc);
+      const masked = entry.doc.raw_masked ? entry.doc : PiiMasker.maskDocument(entry.doc);
       const indexName = buildDailyLogIndexName(masked['@timestamp']);
-      operations.push({ index: { _index: indexName } });
+      const indexMeta: Record<string, string> = { _index: indexName };
+      if (entry.docId) {
+        indexMeta._id = entry.docId;
+      }
+      operations.push({ index: indexMeta });
       operations.push(masked as unknown as Record<string, unknown>);
     }
 
@@ -132,12 +144,12 @@ export class ElasticsearchBulkWriter implements OnModuleInit, OnModuleDestroy {
           }
           if (failedCount > 0) {
             this.logger.warn(
-              `Elasticsearch _bulk partial errors: ${failedCount}/${docs.length} failed`,
+              `Elasticsearch _bulk partial errors: ${failedCount}/${entries.length} failed`,
             );
           }
         }
 
-        const successCount = docs.length - failedCount;
+        const successCount = entries.length - failedCount;
         if (successCount > 0) {
           await this.recordIngestMetrics(successCount);
         }

@@ -57,53 +57,67 @@ export class TelegramChannel implements INotificationChannel {
     const text = this.formatHtmlMessage(alert);
     const endpoint = `https://api.telegram.org/bot${this.botToken}/sendMessage`;
 
-    const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 8000);
+    for (let attempt = 1; attempt <= 2; attempt += 1) {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 8000);
 
-    try {
-      const response = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json; charset=utf-8' },
-        body: JSON.stringify({
-          chat_id: this.chatId,
-          text,
-          parse_mode: 'HTML',
-          disable_web_page_preview: true,
-        }),
-        signal: controller.signal,
-      });
+      try {
+        const response = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          body: JSON.stringify({
+            chat_id: this.chatId,
+            text,
+            parse_mode: 'HTML',
+            disable_web_page_preview: true,
+          }),
+          signal: controller.signal,
+        });
 
-      const body = (await response.json()) as {
-        ok?: boolean;
-        description?: string;
-        result?: { message_id?: number };
-      };
+        const body = (await response.json()) as {
+          ok?: boolean;
+          description?: string;
+          parameters?: { retry_after?: number };
+          result?: { message_id?: number };
+        };
 
-      const deliveryLatencyMs = computeLatency();
+        if (response.status === 429 && attempt < 2) {
+          const retryAfterSec = Math.min(3, Math.max(1, body.parameters?.retry_after ?? 1));
+          this.logger.warn(
+            `Telegram API rate-limited (429) for Incident=${alert.incidentId}; retrying in ${retryAfterSec}s...`,
+          );
+          await new Promise((r) => setTimeout(r, retryAfterSec * 1000));
+          continue;
+        }
 
-      if (!response.ok || !body.ok) {
-        const errMsg = body.description || `HTTP ${response.status}`;
-        this.logger.error(`Telegram API rejected alert ${alert.incidentId}: ${errMsg}`);
-        throw new Error(`Telegram API error: ${errMsg}`);
+        const deliveryLatencyMs = computeLatency();
+
+        if (!response.ok || !body.ok) {
+          const errMsg = body.description || `HTTP ${response.status}`;
+          this.logger.error(`Telegram API rejected alert ${alert.incidentId}: ${errMsg}`);
+          throw new Error(`Telegram API error: ${errMsg}`);
+        }
+
+        const externalMessageId = body.result?.message_id
+          ? String(body.result.message_id)
+          : undefined;
+
+        this.logger.log(
+          `[Telegram SENT] Incident=${alert.incidentId} | Rule="${alert.ruleName}" | Severity=${alert.severity} | Latency=${deliveryLatencyMs}ms | MsgId=${externalMessageId}`,
+        );
+
+        return {
+          channel: 'TELEGRAM',
+          delivered: true,
+          deliveryLatencyMs,
+          externalMessageId,
+        };
+      } finally {
+        clearTimeout(timeout);
       }
-
-      const externalMessageId = body.result?.message_id
-        ? String(body.result.message_id)
-        : undefined;
-
-      this.logger.log(
-        `[Telegram SENT] Incident=${alert.incidentId} | Rule="${alert.ruleName}" | Severity=${alert.severity} | Latency=${deliveryLatencyMs}ms | MsgId=${externalMessageId}`,
-      );
-
-      return {
-        channel: 'TELEGRAM',
-        delivered: true,
-        deliveryLatencyMs,
-        externalMessageId,
-      };
-    } finally {
-      clearTimeout(timeout);
     }
+
+    throw new Error('Telegram delivery exhausted retry attempts');
   }
 
   private formatHtmlMessage(alert: AlertNotificationPayload): string {

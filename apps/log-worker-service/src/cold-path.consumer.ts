@@ -60,6 +60,22 @@ export class ColdPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
   }
 
   async onModuleInit(): Promise<void> {
+    let rebalanceStartedAtMs: number | null = null;
+
+    this.consumer.on(this.consumer.events.REBALANCING, () => {
+      rebalanceStartedAtMs = Date.now();
+      this.logger.warn('[REBALANCING] Kafka Consumer Group rebalance triggered');
+    });
+
+    this.consumer.on(this.consumer.events.GROUP_JOIN, ({ payload }) => {
+      const elapsedMs = rebalanceStartedAtMs ? Date.now() - rebalanceStartedAtMs : payload.duration;
+      rebalanceStartedAtMs = null;
+      const assigned = payload.memberAssignment?.[KAFKA_TOPICS.RAW_LOGS] || [];
+      this.logger.log(
+        `[GROUP_JOIN] Rebalance complete in ${elapsedMs}ms | Member=${payload.memberId} | Leader=${payload.isLeader} | AssignedPartitions=[${assigned.join(',')}]`,
+      );
+    });
+
     await this.consumer.connect();
     await this.consumer.subscribe({
       topic: KAFKA_TOPICS.RAW_LOGS,
@@ -71,6 +87,7 @@ export class ColdPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
       .run({
         autoCommit: false,
         eachBatchAutoResolve: false,
+        partitionsConsumedConcurrently: 3,
         eachBatch: async ({
           batch,
           resolveOffset,
@@ -80,9 +97,11 @@ export class ColdPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
         }) => {
           const dlqBatch: DeadLetterEvent[] = [];
           let lastResolvedOffset: string | null = null;
+          let processedInBatch = 0;
 
           for (const message of batch.messages) {
             if (!isRunning() || isStale()) break;
+            processedInBatch += 1;
 
             const rawPayload = message.value ? message.value.toString('utf8') : '';
             const kafkaTsIso = message.timestamp
@@ -93,7 +112,9 @@ export class ColdPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
               const normalized = this.parserFactory.parse(rawPayload, kafkaTsIso);
               // Mandatory PII redaction before disk buffer (BR-04 / TC-F02)
               const maskedDoc = PiiMasker.maskDocument(normalized);
-              await this.bulkWriter.enqueue(maskedDoc);
+              // Deterministic Kafka coordinates prevent duplicate ES writes on rebalance replay
+              const docId = `${batch.topic}-${batch.partition}-${message.offset}`;
+              await this.bulkWriter.enqueue(maskedDoc, docId);
             } catch (err) {
               const reason =
                 err instanceof LogParseError
@@ -110,6 +131,9 @@ export class ColdPathKafkaConsumer implements OnModuleInit, OnModuleDestroy {
             }
 
             lastResolvedOffset = message.offset;
+            if (processedInBatch % 500 === 0) {
+              await heartbeat();
+            }
           }
 
           // Persist both DLQ failures and valid ES bulk buffer BEFORE committing Kafka offsets

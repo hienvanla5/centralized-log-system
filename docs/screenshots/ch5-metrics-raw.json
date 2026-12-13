@@ -1,0 +1,479 @@
+{
+  "generatedAt": "2026-12-13T03:08:20.160Z",
+  "startedAt": "2026-12-13T03:06:02.714Z",
+  "passedCount": 15,
+  "totalCount": 15,
+  "totalClusterRamMb": 1556.2,
+  "totalClusterRamGb": 1.52,
+  "clusterStats": [
+    {
+      "name": "csla-alert-service",
+      "cpuPercent": 3.5,
+      "memUsedMb": 57.66,
+      "memLimitMb": 256,
+      "memPercent": 22.52
+    },
+    {
+      "name": "csla-api-service",
+      "cpuPercent": 2.77,
+      "memUsedMb": 106.2,
+      "memLimitMb": 384,
+      "memPercent": 27.67
+    },
+    {
+      "name": "csla-elasticsearch",
+      "cpuPercent": 0.32,
+      "memUsedMb": 848,
+      "memLimitMb": 1536,
+      "memPercent": 55.21
+    },
+    {
+      "name": "csla-fluent-bit",
+      "cpuPercent": 0.27,
+      "memUsedMb": 9.89,
+      "memLimitMb": 150,
+      "memPercent": 6.6
+    },
+    {
+      "name": "csla-kafka",
+      "cpuPercent": 1.72,
+      "memUsedMb": 396.8,
+      "memLimitMb": 768,
+      "memPercent": 51.67
+    },
+    {
+      "name": "csla-log-worker-service-1",
+      "cpuPercent": 3.61,
+      "memUsedMb": 56.44,
+      "memLimitMb": 384,
+      "memPercent": 14.7
+    },
+    {
+      "name": "csla-nginx",
+      "cpuPercent": 0,
+      "memUsedMb": 13.65,
+      "memLimitMb": 128,
+      "memPercent": 10.66
+    },
+    {
+      "name": "csla-postgres",
+      "cpuPercent": 0,
+      "memUsedMb": 49.78,
+      "memLimitMb": 256,
+      "memPercent": 19.44
+    },
+    {
+      "name": "csla-redis",
+      "cpuPercent": 0.42,
+      "memUsedMb": 17.81,
+      "memLimitMb": 128,
+      "memPercent": 13.92
+    }
+  ],
+  "results": [
+    {
+      "id": "TC-F01",
+      "mapping": "FR-01",
+      "name": "Thu thập & đệm đĩa cục bộ Fluent Bit khi gián đoạn Kafka 30s",
+      "category": "functional",
+      "inputOrTool": "Pause container csla-kafka 30s + log-generator --mode=file --count=500 -> Unpause",
+      "expectedThreshold": "Đệm đĩa <= 500 MB & tự đẩy bù đủ 500/500 bản ghi (100%)",
+      "passed": true,
+      "measuredResult": "Pause Kafka 30.1s; Fluent Bit đọc & đệm 500/500 dòng (fs_chunks=0, limit 500MB); đẩy bù đủ 500/500 bản ghi vào ES (Kafka +500) sau 3.3s",
+      "durationMs": 34573,
+      "details": {
+        "outageSeconds": 30.1,
+        "fbTailInDuringOutage": 500,
+        "bufferChunksDuringOutage": 0,
+        "kafkaDelta": 500,
+        "esDelta": 500,
+        "recoverySeconds": 3.3,
+        "kafkaDeltaDuringPause": 0
+      }
+    },
+    {
+      "id": "TC-F02",
+      "mapping": "FR-02",
+      "name": "Chuẩn hóa đa định dạng (9 trường) & Che giấu 100% PII",
+      "category": "functional",
+      "inputOrTool": "log-generator --pii-sample=true (JSON, Nginx, Syslog, Multiline)",
+      "expectedThreshold": "Đủ 9 trường chuẩn Bảng 3.10; 100% PII -> ***; raw_masked=true",
+      "passed": true,
+      "measuredResult": "Bóc tách đủ 4/4 định dạng (json, multiline, nginx, syslog), 4/4 bản ghi đủ 9 trường, raw_masked=true (4/4), rò rỉ PII=0 (100% masked)",
+      "durationMs": 1533,
+      "details": {
+        "hitsCount": 4,
+        "formats": [
+          "json",
+          "multiline",
+          "nginx",
+          "syslog"
+        ],
+        "schemaValidCount": 4,
+        "leakedCount": 0
+      }
+    },
+    {
+      "id": "TC-F03",
+      "mapping": "FR-03",
+      "name": "Phát hiện lỗi FATAL tức thời trên RAM (Hot Path) & tạo Incident",
+      "category": "functional",
+      "inputOrTool": "1 sự kiện JSON severity=FATAL, error_code=ERR_PAYMENT_GATEWAY_TIMEOUT",
+      "expectedThreshold": "alert-service nhận diện ngay trên RAM & tạo bản ghi incidents trên PostgreSQL",
+      "passed": true,
+      "measuredResult": "Phát hiện trên RAM & tạo Incident dd5ad00b (error=ERR_PAYMENT_GATEWAY_TIMEOUT_F03_0B8CD9, status=OPEN) trong 710 ms",
+      "durationMs": 1020,
+      "details": {
+        "incidentId": "dd5ad00b-d3a0-490a-8676-d8d36df0135c",
+        "errorCode": "ERR_PAYMENT_GATEWAY_TIMEOUT_F03_0B8CD9",
+        "traceId": "tr-tcf03-a46e5dd1",
+        "detectMs": 710
+      }
+    },
+    {
+      "id": "TC-F04",
+      "mapping": "FR-04",
+      "name": "Khử trùng lặp nguyên tử Redis (TTL 60s) & Gửi Telegram Bot",
+      "category": "functional",
+      "inputOrTool": "log-generator --fatal-burst=true --duplicates=100 trong <10s",
+      "expectedThreshold": "Gửi đúng 1 tin nhắn Telegram; chặn 99 lần trùng; incident_count = 100",
+      "passed": true,
+      "measuredResult": "100 log trùng -> gửi đúng 1 tin Telegram (MsgId=57, latency=347 ms); chặn 99 lần trùng; incident_count=100",
+      "durationMs": 1957,
+      "details": {
+        "incidentId": "654c5cb6-c422-4ca7-8bd9-711f3d72d436",
+        "incidentCount": 100,
+        "alertsDelta": 1,
+        "telegramMsgId": "57",
+        "deliveryLatencyMs": 347,
+        "deepLinkUrl": "http://localhost:3000/logs?host=srv-payment-01&service=payment-service&severity=FATAL&trace_id=tr-tcf04-cb4af71d",
+        "traceId": "tr-tcf04-cb4af71d"
+      }
+    },
+    {
+      "id": "TC-F05",
+      "mapping": "FR-05",
+      "name": "Lưu trữ phân tầng 4 pha ILM & Nén Cold best_compression >= 60%",
+      "category": "functional",
+      "inputOrTool": "GET /api/v1/ilm/status & POST /api/v1/ilm/simulate-cold (20.000 docs)",
+      "expectedThreshold": "Đủ 4 pha Hot/Warm/Cold/Delete (90d); read-only; tỷ lệ nén >= 60%",
+      "passed": true,
+      "measuredResult": "Policy csla-ilm-policy đủ 4 pha (Hot/Warm/Cold/Delete 90d); nén Cold (20,000 docs) đạt 72.03% (codec=best_compression, readOnly=true)",
+      "durationMs": 1307,
+      "details": {
+        "policyName": "csla-ilm-policy",
+        "phases": [
+          "hot",
+          "warm",
+          "cold",
+          "delete"
+        ],
+        "docsCompressed": 20000,
+        "rawPayloadBytes": 8300000,
+        "coldStoreSizeBytes": 2321326,
+        "compressionRatioVsRawPercent": 72.03,
+        "isReadOnly": true,
+        "codec": "best_compression"
+      }
+    },
+    {
+      "id": "TC-F06",
+      "mapping": "FR-06",
+      "name": "Tìm kiếm toàn văn đa chiều, Lọc trace_id & Biểu đồ Timeline Histogram",
+      "category": "functional",
+      "inputOrTool": "POST /api/v1/logs/search (query='TIMEOUT', host='srv-payment-01', service='payment-service')",
+      "expectedThreshold": "Trả về đúng tập bản ghi khớp bộ lọc, hiển thị Histogram & lọc chính xác trace_id",
+      "passed": true,
+      "measuredResult": "Tìm thấy 703 bản ghi khớp (100% đúng host & service), Histogram=14 buckets (23 ms); lọc trace_id trả đủ 100 dòng",
+      "durationMs": 1332,
+      "details": {
+        "total": 703,
+        "returned": 20,
+        "histogramBuckets": 14,
+        "tookMs": 23,
+        "traceSearchTotal": 100
+      }
+    },
+    {
+      "id": "TC-F07",
+      "mapping": "FR-07",
+      "name": "Tổng hợp báo cáo định kỳ theo lô (Batch) & Xuất PDF/Excel",
+      "category": "functional",
+      "inputOrTool": "POST /api/v1/reports/generate & GET /api/v1/reports/:id/export?format=pdf|xlsx",
+      "expectedThreshold": "Tính đúng SLA %, Top 10 lỗi, 0% query DB nghiệp vụ; tải hợp lệ PDF (%PDF) & Excel (PK)",
+      "passed": true,
+      "measuredResult": "Tổng hợp 44,525 logs (SLA=84.21%, ErrorRate=15.79%, Top=10 mã lỗi, DB queries=0) trong 36 ms; PDF=4562 B, XLSX=9746 B",
+      "durationMs": 182,
+      "details": {
+        "reportId": "6914540f-217a-4bbf-b1e3-91c6a56e8a32",
+        "totalLogs": 44525,
+        "slaPercentage": 84.21,
+        "errorRate": 15.79,
+        "topErrorCount": 10,
+        "durationMs": 36,
+        "operationalDbQueries": 0,
+        "pdfBytes": 4562,
+        "xlsxBytes": 9746
+      }
+    },
+    {
+      "id": "TC-F08",
+      "mapping": "FR-08",
+      "name": "Giám sát sức khỏe nội tại đường ống (Pipeline Observability <= 10s)",
+      "category": "functional",
+      "inputOrTool": "GET /api/v1/observability/metrics (2 chu kỳ liên tiếp cách nhau 6 giây)",
+      "expectedThreshold": "Cập nhật Kafka Consumer Lag, events/min, tỷ lệ lỗi DLQ & đĩa ES mỗi <= 10 giây",
+      "passed": true,
+      "measuredResult": "Chu kỳ làm mới=5.00s (<= 10s, interval=5s); Lag=0; DLQ=1060; ES Disk=6.62%; 4/4 dịch vụ Healthy",
+      "durationMs": 6022,
+      "details": {
+        "refreshDeltaMs": 5000,
+        "collectedAgeMs": 3035,
+        "kafkaLag": {
+          "hotPathGroupLag": 0,
+          "coldPathGroupLag": 0,
+          "totalQueueBacklog": 0
+        },
+        "dlq": {
+          "dlqCount": 1060,
+          "parseErrorRatePercent": 1.64
+        },
+        "elasticsearch": {
+          "status": "green",
+          "totalDocs": 62170,
+          "storeSizeBytes": 11637789,
+          "diskUsedPercent": 6.62,
+          "activeShards": 4
+        },
+        "serviceHealth": {
+          "kafka": true,
+          "elasticsearch": true,
+          "redis": true,
+          "postgres": true
+        }
+      }
+    },
+    {
+      "id": "TC-F09",
+      "mapping": "FR-09",
+      "name": "Cập nhật nóng quy tắc cảnh báo (0s downtime) & Phân quyền RBAC 403",
+      "category": "functional",
+      "inputOrTool": "MANAGER gọi POST /api/v1/alert-rules -> 403; ADMIN tạo/xóa rule qua Redis Pub/Sub rules:updated",
+      "expectedThreshold": "MANAGER nhận HTTP 403 Forbidden; alert-service hot-reload 0s downtime không restart",
+      "passed": true,
+      "measuredResult": "MANAGER bị chặn HTTP 403 Forbidden; ADMIN cập nhật nóng nạp lại 4 rules trong 3 ms (0s downtime, container restart=0)",
+      "durationMs": 860,
+      "details": {
+        "managerStatus": 403,
+        "adminCreateStatus": 201,
+        "hotReloadMs": 3,
+        "zeroRestart": true
+      }
+    },
+    {
+      "id": "TC-NFR01",
+      "mapping": "NFR-01, QAS-01",
+      "name": "Đo độ trễ cảnh báo thời gian thực toàn trình (20 lần FATAL -> Telegram)",
+      "category": "nfr",
+      "inputOrTool": "Bắn 20 sự kiện FATAL riêng biệt dưới tải nền 6.000 events/phút & đo Telegram API latency",
+      "expectedThreshold": "≤ 30 giây (p99)",
+      "passed": true,
+      "measuredResult": "20/20 tin Telegram thành công | p50=1.38s, p95=4.67s, p99=7.55s (7553 ms <= 30s), avg=2164 ms",
+      "durationMs": 28263,
+      "details": {
+        "delivered": 20,
+        "totalProbes": 20,
+        "minMs": 105,
+        "avgMs": 2164,
+        "p50Ms": 1377,
+        "p95Ms": 4667,
+        "p99Ms": 7553,
+        "maxMs": 7553,
+        "sampleMsgIds": [
+          "79",
+          "78",
+          "77",
+          "76",
+          "75"
+        ]
+      }
+    },
+    {
+      "id": "TC-NFR02",
+      "mapping": "NFR-02/05, QAS-02",
+      "name": "Bão tải 100.000 events/phút + Dừng đột ngột 1 Worker (Failover <= 15s, 0% mất log)",
+      "category": "nfr",
+      "inputOrTool": "Scale log-worker-service=2 + --rate=100000 --count=30000 + docker kill replica #2",
+      "expectedThreshold": "≥ 100.000 events/phút; Failover ≤ 15s; 0% mất log",
+      "passed": true,
+      "measuredResult": "Tốc độ đỉnh 100,323 events/phút (30,000 events); Failover sang worker sống=9.59s (9589 ms <= 15s, chiếm đủ [0,1,2]); ES ghi đủ 30,000/30,000 (mất 0%)",
+      "durationMs": 43796,
+      "details": {
+        "achievedRatePerMin": 100323,
+        "targetCount": 30000,
+        "esDelta": 30000,
+        "lossCount": 0,
+        "lossPercent": 0,
+        "failoverMs": 9589,
+        "failoverSec": 9.59,
+        "remainingLag": 0
+      }
+    },
+    {
+      "id": "TC-NFR03",
+      "mapping": "NFR-03, QAS-04",
+      "name": "Cô lập tài nguyên Agent Fluent Bit, 0% query DB nghiệp vụ & Thời gian báo cáo",
+      "category": "nfr",
+      "inputOrTool": "Stream file logs + Trigger Batch Report + docker stats + PostgreSQL pg_stat_activity",
+      "expectedThreshold": "Fluent Bit CPU ≤ 3%, RAM ≤ 150 MB; 0% query DB nghiệp vụ; Báo cáo < 45 phút",
+      "passed": true,
+      "measuredResult": "Fluent Bit CPU=0.27% (<= 3%), RAM=9.89 MB (<= 150 MB); PostgreSQL đúng 6 bảng quản trị & 0% query phân tích log; Báo cáo lô hoàn tất trong 0.13s (< 45p); Tổng RAM toàn cụm=1.52 GB (<= 5.2 GB)",
+      "durationMs": 3625,
+      "details": {
+        "fluentBitCpuPercent": 0.27,
+        "fluentBitRamMb": 9.89,
+        "pgTables": [
+          "alert_rules",
+          "audit_logs",
+          "daily_reports",
+          "incidents",
+          "roles",
+          "users"
+        ],
+        "logQueriesOnPg": 0,
+        "reportDbQueries": 0,
+        "reportElapsedMs": 125,
+        "totalClusterRamMb": 1556.2,
+        "totalClusterRamGb": 1.52,
+        "clusterStats": [
+          {
+            "name": "csla-alert-service",
+            "cpuPercent": 3.5,
+            "memUsedMb": 57.66,
+            "memLimitMb": 256,
+            "memPercent": 22.52
+          },
+          {
+            "name": "csla-api-service",
+            "cpuPercent": 2.77,
+            "memUsedMb": 106.2,
+            "memLimitMb": 384,
+            "memPercent": 27.67
+          },
+          {
+            "name": "csla-elasticsearch",
+            "cpuPercent": 0.32,
+            "memUsedMb": 848,
+            "memLimitMb": 1536,
+            "memPercent": 55.21
+          },
+          {
+            "name": "csla-fluent-bit",
+            "cpuPercent": 0.27,
+            "memUsedMb": 9.89,
+            "memLimitMb": 150,
+            "memPercent": 6.6
+          },
+          {
+            "name": "csla-kafka",
+            "cpuPercent": 1.72,
+            "memUsedMb": 396.8,
+            "memLimitMb": 768,
+            "memPercent": 51.67
+          },
+          {
+            "name": "csla-log-worker-service-1",
+            "cpuPercent": 3.61,
+            "memUsedMb": 56.44,
+            "memLimitMb": 384,
+            "memPercent": 14.7
+          },
+          {
+            "name": "csla-nginx",
+            "cpuPercent": 0,
+            "memUsedMb": 13.65,
+            "memLimitMb": 128,
+            "memPercent": 10.66
+          },
+          {
+            "name": "csla-postgres",
+            "cpuPercent": 0,
+            "memUsedMb": 49.78,
+            "memLimitMb": 256,
+            "memPercent": 19.44
+          },
+          {
+            "name": "csla-redis",
+            "cpuPercent": 0.42,
+            "memUsedMb": 17.81,
+            "memLimitMb": 128,
+            "memPercent": 13.92
+          }
+        ]
+      }
+    },
+    {
+      "id": "TC-NFR04",
+      "mapping": "NFR-02/09, QAS-04",
+      "name": "Tải 50 yêu cầu tìm kiếm đồng thời (p95 <= 3s) & Điều tra Deep-link <= 3 clicks",
+      "category": "nfr",
+      "inputOrTool": "50 concurrent POST /api/v1/logs/search qua Nginx :3000 + kiểm chứng Deep-link Telegram",
+      "expectedThreshold": "≤ 3s (p95); 50/50 HTTP 200; ≤ 3 clicks từ Deep-link tới lọc trace_id",
+      "passed": true,
+      "measuredResult": "50/50 HTTP 200 (wall=270 ms, Redis Cache Hit=40/50) | p50=191 ms, p95=257 ms (0.26s <= 3s), p99=262 ms, max=262 ms; Deep-link <= 3 clicks (Click 1 mở link -> Click 2 mở Stack Trace -> Click 3 lọc trace_id)",
+      "durationMs": 1782,
+      "details": {
+        "okCount": 50,
+        "wallMs": 270,
+        "cacheHits": 40,
+        "p50Ms": 191,
+        "p95Ms": 257,
+        "p99Ms": 262,
+        "maxMs": 262,
+        "deepLinkUrl": "http://localhost:3000/logs?host=srv-payment-01&service=payment-service&severity=FATAL&trace_id=tr-tcf04-cb4af71d",
+        "clicksRequired": 3
+      }
+    },
+    {
+      "id": "TC-NFR05",
+      "mapping": "NFR-06, QAS-05",
+      "name": "Chu kỳ Observability <= 10s & Cô lập 100% log hỏng (10% malformed) vào DLQ",
+      "category": "nfr",
+      "inputOrTool": "log-generator --count=10000 --rate=100000 --malformed-rate=0.10 (1.000 hỏng / 9.000 sạch)",
+      "expectedThreshold": "Metrics cập nhật ≤ 10s; đúng 1.000/1.000 (100%) log hỏng vào DLQ, 9.000 vào ES, 0 crash",
+      "passed": true,
+      "measuredResult": "Observability phát hiện tăng lỗi DLQ sau 6.21s (<= 10s); DLQ hứng chính xác 1,000/1,000 (100%) bản ghi hỏng; ES nhận đủ 9,000/9,000 bản ghi sạch; Worker crash=0",
+      "durationMs": 8916,
+      "details": {
+        "totalSent": 10000,
+        "expectedValid": 9000,
+        "expectedMalformed": 1000,
+        "esDelta": 9000,
+        "dlqDelta": 1000,
+        "dlqCapturePct": 100,
+        "obsDetectedInMs": 6208,
+        "workerCrashes": 0
+      }
+    },
+    {
+      "id": "TC-NFR06",
+      "mapping": "NFR-07/08, QAS-03",
+      "name": "Tỷ lệ nén ILM >= 60%, Hot-Reload 0s downtime & Quét toàn bộ ES 100% PII masked",
+      "category": "nfr",
+      "inputOrTool": "Kiểm chứng nén Cold best_compression + Hot-reload dưới tải + Quét toàn bộ chỉ mục logs-* trên ES",
+      "expectedThreshold": "Nén ILM ≥ 60%; 0s downtime; 100% tài liệu trên ES được masking PII (0 rò rỉ)",
+      "passed": true,
+      "measuredResult": "Nén Cold ILM=72.03% (>= 60%); Hot-reload=4 ms (0s downtime); Quét toàn bộ 104,297 tài liệu trên ES -> 100% PII masked (unmasked=0, rò rỉ=0)",
+      "durationMs": 757,
+      "details": {
+        "compressionPct": 72.03,
+        "hotReloadMs": 4,
+        "zeroDowntime": true,
+        "totalEsDocsScanned": 104297,
+        "unmaskedDocs": 0,
+        "leakedDocs": 0,
+        "maskedPct": 100
+      }
+    }
+  ]
+}

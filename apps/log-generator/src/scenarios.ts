@@ -134,11 +134,21 @@ export function buildPiiSampleRecords(): GeneratedLogRecord[] {
     },
   };
 
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const dd = String(now.getUTCDate()).padStart(2, '0');
+  const mon = months[now.getUTCMonth()];
+  const yyyy = now.getUTCFullYear();
+  const hh = String(now.getUTCHours()).padStart(2, '0');
+  const mi = String(now.getUTCMinutes()).padStart(2, '0');
+  const ss = String(now.getUTCSeconds()).padStart(2, '0');
+  const nginxTs = `${dd}/${mon}/${yyyy}:${hh}:${mi}:${ss} +0000`;
+  const syslogTs = `${mon} ${String(now.getUTCDate()).padStart(2, ' ')} ${hh}:${mi}:${ss}`;
+
   const nginxRaw =
-    `10.24.0.15 - - [12/Dec/2026:14:30:00 +0000] "POST /api/v1/auth/login?email=tester@company.vn&phone=0987.654.321&token=${sampleJwt} HTTP/1.1" 401 512 "-" "Mozilla/5.0" host=srv-gateway-01 service=gateway-service trace_id=tr-pii-nginx-${runId}`;
+    `10.24.0.15 - - [${nginxTs}] "POST /api/v1/auth/login?email=tester@company.vn&phone=0987.654.321&token=${sampleJwt} HTTP/1.1" 401 512 "-" "Mozilla/5.0" host=srv-gateway-01 service=gateway-service trace_id=tr-pii-nginx-${runId}`;
 
   const syslogRaw =
-    `<132>Dec 12 14:30:01 srv-order-02 order-service[4521]: WARN Checkout retry password=OrderPass123 email=buyer01@shop.vn sdt=0388123456 trace_id=tr-pii-syslog-${runId}`;
+    `<132>${syslogTs} srv-order-02 order-service[4521]: WARN Checkout retry password=OrderPass123 email=buyer01@shop.vn sdt=0388123456 trace_id=tr-pii-syslog-${runId}`;
 
   const multilineRaw = [
     `${nowIso} ERROR [payment-service] [srv-payment-02] [trace_id=tr-pii-multi-${runId}] [ERR_TOKEN_EXPIRED] AuthException: Failed validating Bearer ${sampleJwt} for user@bank.vn phone=+84912345678`,

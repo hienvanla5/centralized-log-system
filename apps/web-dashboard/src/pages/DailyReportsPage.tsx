@@ -105,9 +105,9 @@ export const DailyReportsPage: React.FC = () => {
       const created = await generateDailyReportApi(targetDate || undefined);
       await loadReports(created.id);
       setFeedbackMsg(
-        `Đã tổng hợp báo cáo ngày ${created.reportDate} từ Elasticsearch (${formatNumber(
+        `Đã tổng hợp báo cáo ngày ${created.reportDate} (${formatNumber(
           created.totalLogs,
-        )} bản ghi · SLA ${created.slaPercentage.toFixed(2)}% · 0 truy vấn CSDL nghiệp vụ).`,
+        )} bản ghi · SLA ${created.slaPercentage.toFixed(2)}%).`,
       );
     } catch (err) {
       setErrorMsg(extractApiErrorMessage(err, 'Không thể kích hoạt tổng hợp báo cáo ngày.'));
@@ -124,7 +124,7 @@ export const DailyReportsPage: React.FC = () => {
     try {
       const result = await downloadDailyReportApi(report.id, format, report.reportDate);
       setFeedbackMsg(
-        `Đã tải thành công tệp ${result.filename} (${formatNumber(result.sizeBytes)} bytes).`,
+        `Đã tải thành công tệp ${result.filename} (${formatNumber(result.sizeBytes)} byte).`,
       );
     } catch (err) {
       setErrorMsg(
@@ -142,7 +142,7 @@ export const DailyReportsPage: React.FC = () => {
     return (activeReport?.summary?.topErrorCodes ?? []).slice(0, 10).map((item, idx) => ({
       ...item,
       rank: `#${idx + 1}`,
-      shortCode: truncateLabel(item.errorCode, 26),
+      shortCode: truncateLabel(item.errorCode, 24),
     }));
   }, [activeReport]);
 
@@ -150,23 +150,16 @@ export const DailyReportsPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Header Controls & On-Demand Batch Trigger */}
-      <section className="neu-card p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-4">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <h2 className="text-base sm:text-lg font-bold text-ink-primary flex items-center gap-2">
-              <FileBarChart2 className="h-5 w-5 text-brand-navy" aria-hidden="true" />
-              <span>Báo cáo Vận hành Ngày (SLA & Top 10 Mã lỗi)</span>
-            </h2>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3 py-0.5 text-xs font-semibold text-brand-teal">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              Batch Cron 01:00 AM · Sẵn sàng &lt; 07:00 AM
-            </span>
-          </div>
-          <p className="text-xs sm:text-sm text-ink-secondary">
-            Tổng hợp độc lập 100% từ kho Elasticsearch (BR-01 / BR-09 — 0 truy vấn CSDL nghiệp vụ),
-            hỗ trợ tải tệp chuẩn họp giao ban định dạng PDF và Excel (.xlsx).
-          </p>
+      {/* Thanh điều khiển tổng hợp báo cáo (không lặp lại tiêu đề trang ở Topbar) */}
+      <section className="neu-card px-4 sm:px-5 py-3.5 flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3 py-1 text-xs font-semibold text-brand-teal">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            Tự động tổng hợp lúc 01:00 hằng ngày · Sẵn sàng trước 07:00
+          </span>
+          <span className="text-xs text-ink-muted">
+            Hỗ trợ xuất tệp PDF và Excel (.xlsx)
+          </span>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -202,6 +195,7 @@ export const DailyReportsPage: React.FC = () => {
             disabled={loading}
             className="neu-btn text-xs sm:text-sm"
             aria-label="Tải lại danh sách báo cáo"
+            title="Tải lại danh sách báo cáo"
           >
             <RefreshCw className={`h-4 w-4 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
           </button>
@@ -244,43 +238,33 @@ export const DailyReportsPage: React.FC = () => {
           <p className="text-sm font-medium">Đang tải dữ liệu báo cáo vận hành...</p>
         </div>
       ) : !activeReport ? (
-        <div className="neu-card p-10 text-center space-y-3">
+        <div className="neu-card p-10 text-center space-y-2.5">
           <FileBarChart2 className="h-10 w-10 text-ink-muted mx-auto" />
-          <div className="text-base font-bold text-ink-primary">Chưa có báo cáo ngày nào</div>
+          <div className="text-base font-bold text-ink-primary">Chưa có kỳ báo cáo nào</div>
           <p className="text-sm text-ink-secondary max-w-md mx-auto">
-            Bấm nút &ldquo;Tổng hợp báo cáo ngay&rdquo; để kích hoạt BatchReportCronService thống kê
-            trực tiếp từ Elasticsearch.
+            Bấm nút &ldquo;Tổng hợp báo cáo ngay&rdquo; ở thanh công cụ phía trên để tạo báo cáo
+            thống kê cho ngày hiện tại.
           </p>
-          <button
-            type="button"
-            onClick={() => void handleGenerateNow()}
-            disabled={generating}
-            className="neu-btn-primary text-sm"
-          >
-            <Play className="h-4 w-4" />
-            <span>Tổng hợp báo cáo ngay</span>
-          </button>
         </div>
       ) : (
         <>
-          {/* Active Report Summary Header + Quick Export PDF/Excel */}
+          {/* Tóm tắt kỳ báo cáo đang chọn & nút tải nhanh */}
           <section className="neu-card p-5 space-y-4">
             <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3 pb-3.5 border-b border-neu-border/80">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-ink-muted">
-                    Báo cáo đang xem:
+                    Kỳ báo cáo đang xem:
                   </span>
                   <span className="font-mono text-base font-bold text-brand-navy">
                     {activeReport.reportDate}
                   </span>
                   <span className="neu-inset px-2.5 py-0.5 text-[11px] font-mono text-ink-secondary tabular-nums">
-                    Thời gian tổng hợp ES: {activeReport.summary?.durationMs ?? 0}ms
+                    Xử lý trong {activeReport.summary?.durationMs ?? 0} ms
                   </span>
                 </div>
                 <div className="text-xs text-ink-muted mt-0.5">
-                  Nguồn dữ liệu: <code>{activeReport.summary?.targetIndexPattern ?? 'logs-*'}</code>{' '}
-                  · Tạo lúc {formatDateTime(activeReport.createdAt)}
+                  Nguồn dữ liệu: Kho lưu trữ nhật ký tập trung · Tạo lúc {formatDateTime(activeReport.createdAt)}
                 </div>
               </div>
 
@@ -356,7 +340,7 @@ export const DailyReportsPage: React.FC = () => {
 
               <div className="neu-inset p-4 space-y-1">
                 <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
-                  <span>TỶ LỆ LỖI (ERR/CRIT/FATAL)</span>
+                  <span>TỶ LỆ SỰ KIỆN LỖI</span>
                   <AlertTriangle className="h-4 w-4 text-sev-fatalText" aria-hidden="true" />
                 </div>
                 <div
@@ -372,14 +356,14 @@ export const DailyReportsPage: React.FC = () => {
 
               <div className="neu-inset p-4 space-y-1">
                 <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
-                  <span>CÔ LẬP CSDL NGHIỆP VỤ</span>
+                  <span>TÁC ĐỘNG CSDL NGHIỆP VỤ</span>
                   <Database className="h-4 w-4 text-brand-teal" aria-hidden="true" />
                 </div>
                 <div className="text-2xl sm:text-3xl font-bold font-mono tabular-nums text-brand-teal">
                   {activeReport.summary?.operationalDbQueries ?? 0}%
                 </div>
                 <div className="text-[11px] text-ink-muted">
-                  Tuân thủ BR-01 (Elasticsearch-only)
+                  Tổng hợp độc lập, không ảnh hưởng hệ thống chính
                 </div>
               </div>
             </div>
@@ -447,7 +431,7 @@ export const DailyReportsPage: React.FC = () => {
                       <YAxis
                         type="category"
                         dataKey="shortCode"
-                        width={160}
+                        width={205}
                         tick={{ fill: '#0F172A', fontSize: 11 }}
                         tickLine={false}
                       />
@@ -500,9 +484,9 @@ export const DailyReportsPage: React.FC = () => {
                     <Server className="h-4 w-4 text-brand-navy" aria-hidden="true" />
                     <span>Chất lượng Vận hành (SLA %) theo Dịch vụ</span>
                   </h3>
-                  <p className="text-xs text-ink-muted mt-0.5">
-                    Phân tích khối lượng log và tỷ lệ lỗi riêng từng vi dịch vụ
-                  </p>
+                    <p className="text-xs text-ink-muted mt-0.5">
+                      Phân tích khối lượng log và tỷ lệ lỗi theo từng dịch vụ
+                    </p>
                 </div>
               </div>
 
@@ -638,20 +622,20 @@ export const DailyReportsPage: React.FC = () => {
                               ) : (
                                 <FileText className="h-3.5 w-3.5" aria-hidden="true" />
                               )}
-                              <span>Tải PDF</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => void handleDownload(report, 'xlsx')}
-                              disabled={downloadingKey === `${report.id}:xlsx`}
-                              className="neu-btn px-3 py-1.5 text-xs text-brand-teal border-brand-teal/40 hover:text-brand-teal"
-                            >
-                              {downloadingKey === `${report.id}:xlsx` ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
-                              )}
-                              <span>Tải Excel</span>
+                                <span>PDF</span>
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => void handleDownload(report, 'xlsx')}
+                                disabled={downloadingKey === `${report.id}:xlsx`}
+                                className="neu-btn px-3 py-1.5 text-xs text-brand-teal border-brand-teal/40 hover:text-brand-teal"
+                              >
+                                {downloadingKey === `${report.id}:xlsx` ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                                ) : (
+                                  <FileSpreadsheet className="h-3.5 w-3.5" aria-hidden="true" />
+                                )}
+                                <span>Excel</span>
                             </button>
                           </div>
                         </td>

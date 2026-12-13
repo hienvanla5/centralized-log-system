@@ -1,5 +1,4 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   Activity,
   AlertOctagon,
@@ -16,7 +15,6 @@ import {
   RefreshCw,
   Server,
   ShieldAlert,
-  Terminal,
   Zap,
 } from 'lucide-react';
 import {
@@ -68,22 +66,22 @@ const ES_STATUS_STYLE: Record<
   { label: string; badgeClass: string; dotClass: string }
 > = {
   green: {
-    label: 'GREEN',
+    label: 'Ổn định',
     badgeClass: 'bg-brand-teal/15 text-brand-teal border-brand-teal/40',
     dotClass: 'bg-brand-teal',
   },
   yellow: {
-    label: 'YELLOW',
+    label: 'Cảnh báo',
     badgeClass: 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50',
     dotClass: 'bg-sev-warnBorder',
   },
   red: {
-    label: 'RED',
+    label: 'Nguy cấp',
     badgeClass: 'bg-sev-fatalBg text-sev-fatalText border-sev-fatalBorder/60',
     dotClass: 'bg-sev-fatalBorder',
   },
   unknown: {
-    label: 'UNKNOWN',
+    label: 'Không rõ',
     badgeClass: 'bg-neu-inset text-ink-muted border-neu-border',
     dotClass: 'bg-ink-muted',
   },
@@ -94,7 +92,6 @@ export const ObservabilityPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [pollingActive, setPollingActive] = useState(true);
-  const [pollCount, setPollCount] = useState(0);
   const [lastFetchedAt, setLastFetchedAt] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -111,10 +108,9 @@ export const ObservabilityPage: React.FC = () => {
       setMetrics(data);
       setErrorMsg(null);
       setLastFetchedAt(new Date().toISOString());
-      setPollCount((c) => c + 1);
     } catch (err) {
       setErrorMsg(
-        extractApiErrorMessage(err, 'Không thể tải dữ liệu Pipeline Observability từ API.'),
+        extractApiErrorMessage(err, 'Không thể tải dữ liệu giám sát hệ thống từ máy chủ.'),
       );
     } finally {
       inFlightRef.current = false;
@@ -169,40 +165,34 @@ export const ObservabilityPage: React.FC = () => {
     return [
       {
         key: 'kafka',
-        name: 'Apache Kafka (KRaft)',
-        role: 'Message Broker · 3 Partitions',
+        name: 'Apache Kafka',
+        role: 'Hàng đợi trung chuyển log · 3 phân vùng',
         healthy: sh?.kafka ?? false,
-        detail: metrics
-          ? `Lag: ${formatNumber(metrics.kafkaLag.totalQueueBacklog)} msgs`
-          : 'Đang kiểm tra...',
+        detail: 'Tiếp nhận & điều phối luồng log thời gian thực',
         icon: Layers,
       },
       {
         key: 'elasticsearch',
-        name: 'Elasticsearch 8.12',
-        role: 'Hot/Cold Log Storage & ILM',
+        name: 'Elasticsearch',
+        role: 'Kho lưu trữ & tìm kiếm log tập trung',
         healthy: sh?.elasticsearch ?? false,
-        detail: metrics
-          ? `${formatNumber(metrics.elasticsearch.totalDocs)} docs · ${metrics.elasticsearch.activeShards} shards`
-          : 'Đang kiểm tra...',
+        detail: 'Lưu trữ chỉ mục theo ngày & nén dữ liệu cũ',
         icon: HardDrive,
       },
       {
         key: 'redis',
-        name: 'Redis 7 (In-Memory)',
-        role: 'Dedup 60s · Cache 30s · Pub/Sub',
+        name: 'Redis',
+        role: 'Bộ nhớ đệm tốc độ cao',
         healthy: sh?.redis ?? false,
-        detail: metrics
-          ? `Cảnh báo đã phát: ${formatNumber(metrics.alertSentCount)}`
-          : 'Đang kiểm tra...',
+        detail: 'Gom trùng cảnh báo 60 giây · Đệm tìm kiếm 30 giây',
         icon: Zap,
       },
       {
         key: 'postgres',
-        name: 'PostgreSQL 16 (Admin)',
-        role: '6 bảng quản trị (0% log query)',
+        name: 'PostgreSQL',
+        role: 'Cơ sở dữ liệu quản trị hệ thống',
         healthy: sh?.postgres ?? false,
-        detail: 'BR-01 Isolated Admin DB',
+        detail: 'Lưu tài khoản, quy tắc, sự cố & báo cáo (tách biệt kho log)',
         icon: Database,
       },
     ];
@@ -210,50 +200,40 @@ export const ObservabilityPage: React.FC = () => {
 
   return (
     <div className="space-y-5">
-      {/* Control & Live Status Header Bar */}
-      <section className="neu-card p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="space-y-1 min-w-0">
-          <div className="flex flex-wrap items-center gap-2.5">
+      {/* Thanh trạng thái & điều khiển tự động cập nhật */}
+      <section className="neu-card px-4 sm:px-5 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
+              pollingActive
+                ? 'bg-brand-teal/15 text-brand-teal border-brand-teal/40'
+                : 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50'
+            }`}
+          >
             <span
-              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold ${
-                pollingActive
-                  ? 'bg-brand-teal/15 text-brand-teal border-brand-teal/40'
-                  : 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50'
+              className={`h-2 w-2 rounded-full ${
+                pollingActive ? 'bg-brand-teal animate-pulse' : 'bg-sev-warnBorder'
+              }`}
+            />
+            {pollingActive ? 'Đang tự động cập nhật · mỗi 5 giây' : 'Đã tạm dừng tự động cập nhật'}
+          </span>
+          {metrics && (
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-semibold ${
+                allServicesHealthy
+                  ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/30'
+                  : 'bg-sev-fatalBg text-sev-fatalText border-sev-fatalBorder/50'
               }`}
             >
-              <span
-                className={`h-2 w-2 rounded-full ${
-                  pollingActive ? 'bg-brand-teal animate-pulse' : 'bg-sev-warnBorder'
-                }`}
-              />
-              {pollingActive ? 'LIVE STREAMING · 5s' : 'ĐÃ TẠM DỪNG POLLING'}
+              {allServicesHealthy ? '4/4 dịch vụ hạ tầng ổn định' : 'Phát hiện dịch vụ suy giảm'}
             </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-neu-border bg-neu-inset px-3 py-1 text-xs font-mono text-ink-secondary tabular-nums">
-              SLA cập nhật ≤ 10s · Chu kỳ #{pollCount}
-            </span>
-            {metrics && (
-              <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-mono font-semibold ${
-                  allServicesHealthy
-                    ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/30'
-                    : 'bg-sev-fatalBg text-sev-fatalText border-sev-fatalBorder/50'
-                }`}
-              >
-                {allServicesHealthy ? '4/4 Dịch vụ Ổn định' : 'Phát hiện dịch vụ suy giảm'}
-              </span>
-            )}
-          </div>
-          <p className="text-xs sm:text-sm text-ink-secondary">
-            Giám sát sức khỏe nội tại đường ống log thời gian thực (FR-08 / BR-10): tốc độ hấp thụ
-            bão log, độ trễ Kafka Consumer Lag (Hot/Cold), lỗi Parse/DLQ và tải ổ cứng Elasticsearch.
-          </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           {lastFetchedAt && (
             <div className="neu-inset px-3 py-1.5 text-xs font-mono text-ink-secondary tabular-nums">
-              Cập nhật: <strong className="text-ink-primary">{formatShortTime(lastFetchedAt)}</strong>
-              {metrics ? ` (tuổi ${metrics.collectedAgeMs}ms)` : ''}
+              Cập nhật lúc <strong className="text-ink-primary">{formatShortTime(lastFetchedAt)}</strong>
             </div>
           )}
 
@@ -266,12 +246,12 @@ export const ObservabilityPage: React.FC = () => {
             {pollingActive ? (
               <>
                 <Pause className="h-4 w-4 text-brand-navy" aria-hidden="true" />
-                <span>Tạm dừng (5s)</span>
+                <span>Tạm dừng</span>
               </>
             ) : (
               <>
                 <Play className="h-4 w-4 text-brand-teal" aria-hidden="true" />
-                <span>Tiếp tục Live</span>
+                <span>Tiếp tục cập nhật</span>
               </>
             )}
           </button>
@@ -292,7 +272,7 @@ export const ObservabilityPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Error / BR-10 Internal Health Warning Banners */}
+      {/* Thông báo lỗi & cảnh báo tài nguyên hệ thống */}
       {errorMsg && (
         <div
           role="alert"
@@ -300,7 +280,7 @@ export const ObservabilityPage: React.FC = () => {
         >
           <AlertOctagon className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
-            <div className="font-semibold">Lỗi kết nối Pipeline Observability</div>
+            <div className="font-semibold">Lỗi kết nối dịch vụ giám sát</div>
             <div className="text-xs mt-0.5">{errorMsg}</div>
           </div>
         </div>
@@ -314,14 +294,14 @@ export const ObservabilityPage: React.FC = () => {
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <div className="font-bold">
-              Cảnh báo nội bộ BR-10: Dung lượng đĩa Elasticsearch đạt{' '}
+              Cảnh báo dung lượng ổ đĩa lưu trữ đạt{' '}
               <span className="font-mono tabular-nums">
                 {metrics.elasticsearch.diskUsedPercent.toFixed(2)}%
               </span>{' '}
-              (≥ ngưỡng {metrics.thresholds.diskWarnPercent}%)
+              (vượt ngưỡng {metrics.thresholds.diskWarnPercent}%)
             </div>
             <div className="text-xs mt-0.5">
-              Vui lòng kích hoạt nén tầng Cold ILM tại trang Quy tắc & ILM hoặc mở rộng ổ đĩa lưu trữ.
+              Khuyến nghị nén dữ liệu cũ tại mục Quy tắc &amp; Lưu trữ hoặc mở rộng dung lượng ổ đĩa.
             </div>
           </div>
         </div>
@@ -335,15 +315,15 @@ export const ObservabilityPage: React.FC = () => {
           <AlertTriangle className="h-5 w-5 shrink-0 mt-0.5" aria-hidden="true" />
           <div>
             <div className="font-bold">
-              Cảnh báo tắc nghẽn Kafka Queue Backlog:{' '}
+              Cảnh báo tồn đọng hàng đợi xử lý:{' '}
               <span className="font-mono tabular-nums">
                 {formatNumber(metrics.kafkaLag.totalQueueBacklog)}
               </span>{' '}
-              bản ghi (≥ ngưỡng {formatNumber(metrics.thresholds.backlogWarnThreshold)})
+              bản ghi (vượt ngưỡng {formatNumber(metrics.thresholds.backlogWarnThreshold)})
             </div>
             <div className="text-xs mt-0.5">
-              Khuyến nghị mở rộng ngang <code>log-worker-service</code> (scale replicas) để giải
-              phóng tồn đọng trên 3 partitions của topic <code>raw-logs</code>.
+              Lưu lượng log đang tăng đột biến; khuyến nghị tăng thêm tiến trình xử lý để giải phóng
+              hàng đợi nhanh hơn.
             </div>
           </div>
         </div>
@@ -353,16 +333,16 @@ export const ObservabilityPage: React.FC = () => {
       {loading && !metrics ? (
         <div className="neu-card p-12 flex flex-col items-center justify-center gap-3 text-ink-secondary">
           <Loader2 className="h-7 w-7 animate-spin text-brand-navy" />
-          <p className="text-sm font-medium">Đang thu thập chỉ số sức khỏe đường ống CSLA...</p>
+          <p className="text-sm font-medium">Đang tải chỉ số hoạt động hệ thống...</p>
         </div>
       ) : (
         <>
-          {/* Row of 4 Extruded Soft UI KPI Cards (tabular-nums) */}
+          {/* 4 Thẻ chỉ số tổng quan */}
           <section
             className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
-            aria-label="Chỉ số KPI Pipeline Observability"
+            aria-label="Chỉ số hoạt động hệ thống"
           >
-            {/* KPI 1: Ingestion Rate */}
+            {/* KPI 1: Tốc độ tiếp nhận */}
             <article className="neu-card p-5 flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
@@ -375,26 +355,26 @@ export const ObservabilityPage: React.FC = () => {
                   >
                     {formatNumber(metrics?.ingestionRatePerMin ?? 0)}
                   </div>
-                  <div className="text-xs font-medium text-ink-secondary">events / phút</div>
+                  <div className="text-xs font-medium text-ink-secondary">bản ghi / phút</div>
                 </div>
                 <div className="h-11 w-11 rounded-xl neu-inset flex items-center justify-center text-brand-navy shrink-0">
                   <Activity className="h-5 w-5" aria-hidden="true" />
                 </div>
               </div>
               <div className="neu-inset px-3 py-2 flex items-center justify-between text-xs">
-                <span className="text-ink-muted">Tổng bản ghi ES</span>
+                <span className="text-ink-muted">Tổng bản ghi đã lưu</span>
                 <span className="font-mono font-semibold tabular-nums text-ink-primary">
                   {formatNumber(metrics?.elasticsearch.totalDocs ?? 0)}
                 </span>
               </div>
             </article>
 
-            {/* KPI 2: Kafka Queue Backlog (Consumer Lag) */}
+            {/* KPI 2: Hàng đợi chờ xử lý */}
             <article className="neu-card p-5 flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                    Kafka Queue Backlog
+                    Hàng đợi chờ xử lý
                   </div>
                   <div
                     className={`mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums ${
@@ -407,30 +387,35 @@ export const ObservabilityPage: React.FC = () => {
                     {formatNumber(metrics?.kafkaLag.totalQueueBacklog ?? 0)}
                   </div>
                   <div className="text-xs font-medium text-ink-secondary">
-                    tổng bản ghi chờ xử lý
+                    bản ghi đang chờ trên Kafka
                   </div>
                 </div>
                 <div className="h-11 w-11 rounded-xl neu-inset flex items-center justify-center text-sev-criticalText shrink-0">
                   <Layers className="h-5 w-5" aria-hidden="true" />
                 </div>
               </div>
-              <div className="neu-inset px-3 py-2 flex items-center justify-between text-xs font-mono tabular-nums">
-                <span className="text-ink-secondary">
-                  Hot: <strong className="text-ink-primary">{formatNumber(metrics?.kafkaLag.hotPathGroupLag ?? 0)}</strong>
-                </span>
-                <span className="text-neu-border">|</span>
-                <span className="text-ink-secondary">
-                  Cold: <strong className="text-ink-primary">{formatNumber(metrics?.kafkaLag.coldPathGroupLag ?? 0)}</strong>
+              <div className="neu-inset px-3 py-2 flex items-center justify-between text-xs">
+                <span className="text-ink-muted">Tình trạng luồng</span>
+                <span
+                  className={`font-semibold ${
+                    (metrics?.kafkaLag.totalQueueBacklog ?? 0) > 0
+                      ? 'text-sev-criticalText'
+                      : 'text-brand-teal'
+                  }`}
+                >
+                  {(metrics?.kafkaLag.totalQueueBacklog ?? 0) > 0
+                    ? 'Đang giải phóng tồn đọng'
+                    : 'Thông suốt'}
                 </span>
               </div>
             </article>
 
-            {/* KPI 3: Parse Error / DLQ Rate */}
+            {/* KPI 3: Tỷ lệ log sai định dạng */}
             <article className="neu-card p-5 flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                    Tỷ lệ lỗi Parse / DLQ
+                    Tỷ lệ log sai định dạng
                   </div>
                   <div
                     className={`mt-1.5 text-2xl sm:text-3xl font-bold font-mono tabular-nums ${
@@ -443,27 +428,27 @@ export const ObservabilityPage: React.FC = () => {
                     {(metrics?.dlq.parseErrorRatePercent ?? 0).toFixed(2)}%
                   </div>
                   <div className="text-xs font-medium text-ink-secondary">
-                    cô lập 100% vào DLQ (BR-05)
+                    tự động tách riêng để kiểm tra sau
                   </div>
                 </div>
                 <div className="h-11 w-11 rounded-xl neu-inset flex items-center justify-center text-sev-fatalText shrink-0">
                   <ShieldAlert className="h-5 w-5" aria-hidden="true" />
                 </div>
               </div>
-              <div className="neu-inset px-3 py-2 flex items-center justify-between text-xs font-mono tabular-nums">
-                <span className="text-ink-muted">Dead-Letter Queue</span>
-                <span className="font-semibold text-sev-fatalText">
-                  {formatNumber(metrics?.dlq.dlqCount ?? 0)} msgs
+              <div className="neu-inset px-3 py-2 flex items-center justify-between text-xs">
+                <span className="text-ink-muted">Hàng đợi log lỗi (DLQ)</span>
+                <span className="font-mono font-semibold tabular-nums text-sev-fatalText">
+                  {formatNumber(metrics?.dlq.dlqCount ?? 0)} bản ghi
                 </span>
               </div>
             </article>
 
-            {/* KPI 4: Elasticsearch Disk Usage */}
+            {/* KPI 4: Dung lượng lưu trữ */}
             <article className="neu-card p-5 flex flex-col justify-between gap-3">
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="text-xs font-semibold uppercase tracking-wider text-ink-muted">
-                    Dung lượng đĩa ES
+                    Dung lượng lưu trữ
                   </div>
                   <div className="mt-1.5 flex items-baseline gap-2">
                     <span
@@ -475,7 +460,7 @@ export const ObservabilityPage: React.FC = () => {
                       {(metrics?.elasticsearch.diskUsedPercent ?? 0).toFixed(2)}%
                     </span>
                     <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-mono font-bold ${esStatusMeta.badgeClass}`}
+                      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${esStatusMeta.badgeClass}`}
                     >
                       <span className={`h-1.5 w-1.5 rounded-full ${esStatusMeta.dotClass}`} />
                       {esStatusMeta.label}
@@ -483,7 +468,7 @@ export const ObservabilityPage: React.FC = () => {
                   </div>
                   <div className="text-xs font-medium text-ink-secondary font-mono tabular-nums">
                     {formatBytes(metrics?.elasticsearch.storeSizeBytes ?? 0)} ·{' '}
-                    {metrics?.elasticsearch.activeShards ?? 0} shards
+                    {metrics?.elasticsearch.activeShards ?? 0} phân vùng
                   </div>
                 </div>
                 <div className="h-11 w-11 rounded-xl neu-inset flex items-center justify-center text-brand-teal shrink-0">
@@ -502,29 +487,29 @@ export const ObservabilityPage: React.FC = () => {
                   />
                 </div>
                 <div className="flex items-center justify-between text-[11px] text-ink-muted font-mono tabular-nums">
-                  <span>Ngưỡng cảnh báo BR-10</span>
+                  <span>Ngưỡng cảnh báo đầy đĩa</span>
                   <span>{metrics?.thresholds.diskWarnPercent ?? 80}%</span>
                 </div>
               </div>
             </article>
           </section>
 
-          {/* 2 Real-time Recharts Streaming Charts (Figure 5.1 centerpiece) */}
+          {/* 2 Biểu đồ theo dõi thời gian thực */}
           <section className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-            {/* Chart 1: Ingestion Rate (Events/min) & Kafka Queue Backlog */}
+            {/* Biểu đồ 1: Lưu lượng tiếp nhận & Hàng đợi chờ xử lý */}
             <div className="neu-card p-5 space-y-4">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h2 className="text-sm sm:text-base font-bold text-ink-primary flex items-center gap-2">
                     <Gauge className="h-4 w-4 text-brand-navy" aria-hidden="true" />
-                    <span>Lưu lượng tiếp nhận (Events/min) & Kafka Queue Backlog</span>
+                    <span>Lưu lượng tiếp nhận &amp; Hàng đợi chờ xử lý</span>
                   </h2>
                   <p className="text-xs text-ink-muted mt-0.5">
-                    Cửa sổ trượt thời gian thực (mỗi 5s) — theo dõi hấp thụ bão log 100.000/phút
+                    Theo dõi biến động lượng log đổ về và mức tồn đọng trên hàng đợi theo thời gian thực
                   </p>
                 </div>
                 <span className="neu-inset px-2.5 py-1 text-[11px] font-mono text-ink-secondary tabular-nums">
-                  {chartData.length} điểm dữ liệu
+                  {chartData.length} mốc gần nhất
                 </span>
               </div>
 
@@ -595,7 +580,7 @@ export const ObservabilityPage: React.FC = () => {
                       yAxisId="left"
                       type="monotone"
                       dataKey="ingestionRatePerMin"
-                      name="Tốc độ (events/min)"
+                      name="Tốc độ tiếp nhận (bản ghi/phút)"
                       stroke={CSLA_CHART_COLORS.ingestionRate}
                       strokeWidth={2.5}
                       fill="url(#cslaIngestionGrad)"
@@ -607,7 +592,7 @@ export const ObservabilityPage: React.FC = () => {
                       yAxisId="right"
                       type="monotone"
                       dataKey="totalQueueBacklog"
-                      name="Kafka Backlog (Lag)"
+                      name="Bản ghi chờ xử lý (Kafka)"
                       stroke={CSLA_CHART_COLORS.queueBacklog}
                       strokeWidth={2.2}
                       fill="url(#cslaBacklogGrad)"
@@ -620,21 +605,16 @@ export const ObservabilityPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Chart 2: Parse/DLQ Error Rate (%) & Elasticsearch Disk Usage (%) */}
+            {/* Biểu đồ 2: Tỷ lệ log sai định dạng & Dung lượng ổ đĩa */}
             <div className="neu-card p-5 space-y-4">
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-ink-primary flex items-center gap-2">
-                    <ShieldAlert className="h-4 w-4 text-sev-fatalText" aria-hidden="true" />
-                    <span>Tỷ lệ lỗi Parse / DLQ (%) & Tài nguyên Đĩa ES (%)</span>
-                  </h2>
-                  <p className="text-xs text-ink-muted mt-0.5">
-                    Phát hiện sớm đột biến sai định dạng nguồn log và đầy ổ cứng lưu trữ
-                  </p>
-                </div>
-                <span className="neu-inset px-2.5 py-1 text-[11px] font-mono text-ink-secondary tabular-nums">
-                  DLQ: {formatNumber(metrics?.dlq.dlqCount ?? 0)} msgs
-                </span>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-ink-primary flex items-center gap-2">
+                  <ShieldAlert className="h-4 w-4 text-sev-fatalText" aria-hidden="true" />
+                  <span>Tỷ lệ log sai định dạng &amp; Mức sử dụng ổ đĩa (%)</span>
+                </h2>
+                <p className="text-xs text-ink-muted mt-0.5">
+                  Phát hiện sớm khi ứng dụng gửi sai cấu trúc log hoặc dung lượng lưu trữ tăng cao
+                </p>
               </div>
 
               <div className="h-72 w-full min-w-0">
@@ -670,7 +650,7 @@ export const ObservabilityPage: React.FC = () => {
                     <Line
                       type="monotone"
                       dataKey="parseErrorRatePercent"
-                      name="Tỷ lệ lỗi Parse / DLQ (%)"
+                      name="Tỷ lệ log sai định dạng (%)"
                       stroke={CSLA_CHART_COLORS.dlqErrorRate}
                       strokeWidth={2.5}
                       dot={{ r: 3.5, fill: CSLA_CHART_COLORS.dlqErrorRate }}
@@ -680,7 +660,7 @@ export const ObservabilityPage: React.FC = () => {
                     <Line
                       type="monotone"
                       dataKey="diskUsedPercent"
-                      name="Dung lượng đĩa ES (%)"
+                      name="Dung lượng ổ đĩa (%)"
                       stroke={CSLA_CHART_COLORS.healthySla}
                       strokeWidth={2.5}
                       dot={{ r: 3.5, fill: CSLA_CHART_COLORS.healthySla }}
@@ -693,20 +673,17 @@ export const ObservabilityPage: React.FC = () => {
             </div>
           </section>
 
-          {/* Bottom Row: Service Health Matrix + Hot/Cold EDA Isolation Summary */}
+          {/* Hàng dưới: Trạng thái Dịch vụ Hạ tầng + Hai luồng xử lý log độc lập */}
           <section className="grid grid-cols-1 xl:grid-cols-3 gap-5">
-            {/* 4 Infrastructure Service Health Cards */}
             <div className="xl:col-span-2 neu-card p-5 space-y-4">
-              <div className="flex items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-sm sm:text-base font-bold text-ink-primary flex items-center gap-2">
-                    <Server className="h-4 w-4 text-brand-navy" aria-hidden="true" />
-                    <span>Trạng thái các Dịch vụ Hạ tầng Cốt lõi</span>
-                  </h2>
-                  <p className="text-xs text-ink-muted">
-                    Kiểm tra sức khỏe trực tiếp Kafka Broker, Elasticsearch, Redis và PostgreSQL Admin
-                  </p>
-                </div>
+              <div>
+                <h2 className="text-sm sm:text-base font-bold text-ink-primary flex items-center gap-2">
+                  <Server className="h-4 w-4 text-brand-navy" aria-hidden="true" />
+                  <span>Trạng thái Dịch vụ Hạ tầng</span>
+                </h2>
+                <p className="text-xs text-ink-muted">
+                  Tình trạng kết nối trực tiếp của 4 thành phần nền tảng
+                </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -729,8 +706,10 @@ export const ObservabilityPage: React.FC = () => {
                           <div className="text-sm font-bold text-ink-primary truncate">
                             {svc.name}
                           </div>
-                          <div className="text-[11px] text-ink-muted truncate">{svc.role}</div>
-                          <div className="mt-1 text-xs font-mono text-ink-secondary tabular-nums truncate">
+                          <div className="text-[11px] font-medium text-ink-secondary truncate">
+                            {svc.role}
+                          </div>
+                          <div className="mt-1 text-[11px] text-ink-muted leading-snug">
                             {svc.detail}
                           </div>
                         </div>
@@ -745,12 +724,12 @@ export const ObservabilityPage: React.FC = () => {
                         {svc.healthy ? (
                           <>
                             <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
-                            <span>UP</span>
+                            <span>Hoạt động</span>
                           </>
                         ) : (
                           <>
                             <AlertTriangle className="h-3 w-3" aria-hidden="true" />
-                            <span>DOWN</span>
+                            <span>Mất kết nối</span>
                           </>
                         )}
                       </span>
@@ -760,57 +739,53 @@ export const ObservabilityPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Hot Path vs Cold Path Isolation Panel (ADR-02) */}
+            {/* Tình trạng hai luồng xử lý log độc lập */}
             <div className="neu-card p-5 flex flex-col justify-between gap-4">
               <div className="space-y-3">
                 <h2 className="text-sm sm:text-base font-bold text-ink-primary flex items-center gap-2">
                   <BellRing className="h-4 w-4 text-brand-navy" aria-hidden="true" />
-                  <span>Phân tách Hot Path / Cold Path</span>
+                  <span>Hai luồng xử lý log độc lập</span>
                 </h2>
                 <p className="text-xs text-ink-muted">
-                  Kiến trúc hướng sự kiện ADR-02 đảm bảo luồng cảnh báo không bao giờ chờ ghi đĩa ES.
+                  Tách biệt hoàn toàn luồng phát cảnh báo khẩn và luồng lưu trữ dữ liệu để không gây trễ cảnh báo.
                 </p>
 
                 <div className="space-y-2.5">
                   <div className="neu-inset p-3 space-y-1">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-xs gap-2">
                       <span className="font-semibold text-brand-navy">
-                        Hot Path · alert-hot-path-group
+                        Luồng Cảnh báo Nhanh
                       </span>
-                      <span className="font-mono font-bold tabular-nums text-brand-teal">
-                        Lag: {formatNumber(metrics?.kafkaLag.hotPathGroupLag ?? 0)}
+                      <span className="font-mono font-bold tabular-nums text-brand-teal shrink-0">
+                        Chờ: {formatNumber(metrics?.kafkaLag.hotPathGroupLag ?? 0)}
                       </span>
                     </div>
                     <div className="text-[11px] text-ink-muted">
-                      Đánh giá trên RAM · Redis Dedup 60s · Cảnh báo Telegram ≤ 30s
+                      Phát hiện lỗi tức thì trên RAM · Gom trùng 60 giây · Gửi Telegram &amp; Email
                     </div>
                   </div>
 
                   <div className="neu-inset p-3 space-y-1">
-                    <div className="flex items-center justify-between text-xs">
+                    <div className="flex items-center justify-between text-xs gap-2">
                       <span className="font-semibold text-brand-navy">
-                        Cold Path · log-worker-cold-path-group
+                        Luồng Chuẩn hóa &amp; Lưu trữ
                       </span>
-                      <span className="font-mono font-bold tabular-nums text-ink-primary">
-                        Lag: {formatNumber(metrics?.kafkaLag.coldPathGroupLag ?? 0)}
+                      <span className="font-mono font-bold tabular-nums text-ink-primary shrink-0">
+                        Chờ: {formatNumber(metrics?.kafkaLag.coldPathGroupLag ?? 0)}
                       </span>
                     </div>
                     <div className="text-[11px] text-ink-muted">
-                      Đa Parser · Mask 100% PII · DLQ · Bulk Index Elasticsearch
+                      Phân tích đa định dạng · Che thông tin nhạy cảm · Tách log lỗi · Ghi Elasticsearch
                     </div>
                   </div>
                 </div>
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-neu-border/70">
-                <Link to="/logs" className="neu-btn text-xs flex-1">
-                  <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Mở Log Explorer</span>
-                </Link>
-                <Link to="/incidents" className="neu-btn text-xs flex-1">
-                  <BellRing className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Xem Sự cố ({formatNumber(metrics?.alertSentCount ?? 0)})</span>
-                </Link>
+              <div className="neu-inset px-3.5 py-2.5 flex items-center justify-between text-xs">
+                <span className="text-ink-secondary font-medium">Tổng cảnh báo đã phát đi</span>
+                <span className="font-mono text-sm font-bold tabular-nums text-brand-navy">
+                  {formatNumber(metrics?.alertSentCount ?? 0)} thông báo
+                </span>
               </div>
             </div>
           </section>

@@ -324,18 +324,18 @@ export const LogExplorerPage: React.FC = () => {
   const activeChips = useMemo(() => {
     const chips: { key: keyof SearchFiltersState; label: string; value: string }[] = [];
     if (appliedFilters.query) chips.push({ key: 'query', label: 'Từ khóa', value: appliedFilters.query });
-    if (appliedFilters.host) chips.push({ key: 'host', label: 'Host', value: appliedFilters.host });
+    if (appliedFilters.host) chips.push({ key: 'host', label: 'Máy chủ', value: appliedFilters.host });
     if (appliedFilters.service_name) {
-      chips.push({ key: 'service_name', label: 'Service', value: appliedFilters.service_name });
+      chips.push({ key: 'service_name', label: 'Dịch vụ', value: appliedFilters.service_name });
     }
     if (appliedFilters.severity) {
-      chips.push({ key: 'severity', label: 'Severity', value: appliedFilters.severity });
+      chips.push({ key: 'severity', label: 'Mức độ', value: appliedFilters.severity });
     }
     if (appliedFilters.trace_id) {
-      chips.push({ key: 'trace_id', label: 'Trace ID', value: appliedFilters.trace_id });
+      chips.push({ key: 'trace_id', label: 'Mã truy vết', value: appliedFilters.trace_id });
     }
     if (appliedFilters.error_code) {
-      chips.push({ key: 'error_code', label: 'Error Code', value: appliedFilters.error_code });
+      chips.push({ key: 'error_code', label: 'Mã lỗi', value: appliedFilters.error_code });
     }
     if (appliedFilters.timeRange !== 'all') {
       const lbl =
@@ -348,7 +348,7 @@ export const LogExplorerPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* Deep-Link <= 3 Clicks Investigation Banner (NFR-09 / BR-12 / Figure 5.2) */}
+      {/* Thanh hướng dẫn điều tra nhanh khi đi từ liên kết sự cố */}
       {deepLinkMode && (
         <div className="neu-card px-4 py-3 border-brand-teal/40 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5 text-xs sm:text-sm">
@@ -357,12 +357,12 @@ export const LogExplorerPage: React.FC = () => {
             </div>
             <div>
               <div className="font-bold text-ink-primary">
-                Luồng điều tra nhanh Deep-link (&lt;= 3 clicks — NFR-09)
+                Hướng dẫn điều tra nhanh sự cố
               </div>
               <div className="flex flex-wrap items-center gap-2 text-[11px] text-ink-secondary mt-0.5">
                 <span className="inline-flex items-center gap-1 font-semibold text-brand-teal">
                   <CheckCircle2 className="h-3.5 w-3.5" />
-                  1. Đã nạp ngữ cảnh từ URL
+                  1. Đã tự động lọc theo liên kết
                 </span>
                 <span>→</span>
                 <span
@@ -373,7 +373,7 @@ export const LogExplorerPage: React.FC = () => {
                   }
                 >
                   {(expandedRowKey || traceDrilldownDone) && <CheckCircle2 className="h-3.5 w-3.5" />}
-                  2. Nhấp dòng log xem Stack Trace
+                  2. Nhấp dòng log xem chi tiết &amp; Stack Trace
                 </span>
                 <span>→</span>
                 <span
@@ -384,7 +384,7 @@ export const LogExplorerPage: React.FC = () => {
                   }
                 >
                   {traceDrilldownDone && <CheckCircle2 className="h-3.5 w-3.5" />}
-                  3. Bấm &quot;Filter by trace_id&quot;
+                  3. Bấm &quot;Lọc theo trace_id&quot;
                 </span>
               </div>
             </div>
@@ -394,14 +394,14 @@ export const LogExplorerPage: React.FC = () => {
             type="button"
             onClick={() => setDeepLinkMode(false)}
             className="neu-btn px-2.5 py-1 text-xs"
-            aria-label="Đóng thanh hướng dẫn Deep-link"
+            aria-label="Đóng thanh hướng dẫn"
           >
             <X className="h-3.5 w-3.5" />
           </button>
         </div>
       )}
 
-      {/* 1. Search & Multi-Dimensional Filter Panel */}
+      {/* 1. Bộ lọc tìm kiếm đa chiều */}
       <section className="neu-card p-4 sm:p-5 space-y-4" aria-label="Bộ lọc tìm kiếm log">
         <form onSubmit={handleSearchSubmit} className="space-y-3.5">
           <div className="flex flex-col sm:flex-row gap-2.5">
@@ -414,7 +414,7 @@ export const LogExplorerPage: React.FC = () => {
                 type="text"
                 value={filters.query}
                 onChange={(e) => setFilters((prev) => ({ ...prev, query: e.target.value }))}
-                placeholder="Tìm kiếm toàn văn trên message, error_code, trace_id (vd: TIMEOUT, ERR_PAYMENT_GATEWAY_TIMEOUT)..."
+                placeholder="Tìm theo nội dung lỗi, mã lỗi hoặc trace_id (vd: TIMEOUT, ERR_PAYMENT_GATEWAY_TIMEOUT)..."
                 className="neu-input pl-10 pr-9 font-mono text-xs sm:text-sm"
                 aria-label="Từ khóa tìm kiếm log"
               />
@@ -486,7 +486,7 @@ export const LogExplorerPage: React.FC = () => {
 
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">
-                Máy chủ (Host)
+                Máy chủ
               </label>
               <select
                 value={filters.host}
@@ -494,7 +494,7 @@ export const LogExplorerPage: React.FC = () => {
                 className="neu-input py-2 text-xs sm:text-sm font-mono"
                 aria-label="Lọc theo máy chủ"
               >
-                <option value="">Tất cả Host ({hostOptions.length})</option>
+                <option value="">Tất cả máy chủ ({hostOptions.length})</option>
                 {hostOptions.map((h) => (
                   <option key={h} value={h}>
                     {h}
@@ -505,7 +505,7 @@ export const LogExplorerPage: React.FC = () => {
 
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">
-                Dịch vụ (Service)
+                Dịch vụ
               </label>
               <select
                 value={filters.service_name}
@@ -513,7 +513,7 @@ export const LogExplorerPage: React.FC = () => {
                 className="neu-input py-2 text-xs sm:text-sm font-mono"
                 aria-label="Lọc theo dịch vụ"
               >
-                <option value="">Tất cả Service ({serviceOptions.length})</option>
+                <option value="">Tất cả dịch vụ ({serviceOptions.length})</option>
                 {serviceOptions.map((s) => (
                   <option key={s} value={s}>
                     {s}
@@ -524,7 +524,7 @@ export const LogExplorerPage: React.FC = () => {
 
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">
-                Mức lỗi (Severity)
+                Mức độ
               </label>
               <select
                 value={filters.severity}
@@ -545,7 +545,7 @@ export const LogExplorerPage: React.FC = () => {
 
             <div>
               <label className="block text-[11px] font-semibold uppercase tracking-wider text-ink-muted mb-1">
-                Trace ID
+                Mã truy vết (trace_id)
               </label>
               <input
                 type="text"
@@ -553,7 +553,7 @@ export const LogExplorerPage: React.FC = () => {
                 onChange={(e) => setFilters((prev) => ({ ...prev, trace_id: e.target.value }))}
                 placeholder="vd: tr-fatal-..."
                 className="neu-input py-2 text-xs sm:text-sm font-mono"
-                aria-label="Lọc chính xác theo Trace ID"
+                aria-label="Lọc chính xác theo mã truy vết trace_id"
               />
             </div>
           </div>
@@ -578,20 +578,20 @@ export const LogExplorerPage: React.FC = () => {
                 {result.cacheHit ? (
                   <>
                     <Zap className="h-3 w-3" aria-hidden="true" />
-                    Redis Cache HIT (30s) · {result.tookMs} ms
+                    Từ bộ nhớ đệm · {result.tookMs} ms
                   </>
                 ) : (
                   <>
                     <Database className="h-3 w-3" aria-hidden="true" />
-                    Elasticsearch Live · {result.tookMs} ms
+                    Truy vấn trực tiếp · {result.tookMs} ms
                   </>
                 )}
               </span>
             )}
 
-            <span className="inline-flex items-center gap-1 rounded-lg border border-brand-teal/30 bg-neu-inset px-2 py-0.5 font-mono text-[11px] text-brand-teal">
+            <span className="inline-flex items-center gap-1 rounded-lg border border-brand-teal/30 bg-neu-inset px-2 py-0.5 text-[11px] font-medium text-brand-teal">
               <ShieldCheck className="h-3 w-3" aria-hidden="true" />
-              100% PII Masked
+              Đã che thông tin nhạy cảm
             </span>
           </div>
 
@@ -631,7 +631,7 @@ export const LogExplorerPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <BarChart3 className="h-4 w-4 text-brand-navy" aria-hidden="true" />
             <h2 className="text-sm font-bold text-ink-primary">
-              Biểu đồ Mật độ Log theo Thời gian (Timeline Histogram)
+              Biểu đồ mật độ log theo thời gian
             </h2>
           </div>
           <div className="flex items-center gap-4 text-xs text-ink-secondary">
@@ -640,14 +640,14 @@ export const LogExplorerPage: React.FC = () => {
                 className="h-2.5 w-2.5 rounded-sm"
                 style={{ backgroundColor: CSLA_CHART_COLORS.histogramInfo }}
               />
-              INFO / WARN
+              Thông tin / Cảnh báo
             </span>
             <span className="inline-flex items-center gap-1.5">
               <span
                 className="h-2.5 w-2.5 rounded-sm"
                 style={{ backgroundColor: CSLA_CHART_COLORS.histogramError }}
               />
-              ERROR / CRITICAL / FATAL
+              Lỗi nghiêm trọng
             </span>
           </div>
         </div>
@@ -656,7 +656,7 @@ export const LogExplorerPage: React.FC = () => {
           {histogramData.length === 0 ? (
             <div className="h-full neu-inset flex items-center justify-center text-xs text-ink-muted">
               {loading
-                ? 'Đang tổng hợp biểu đồ date_histogram từ Elasticsearch...'
+                ? 'Đang tải biểu đồ phân bố log theo thời gian...'
                 : 'Chưa có dữ liệu phân bố thời gian cho bộ lọc hiện tại.'}
             </div>
           ) : (
@@ -721,8 +721,8 @@ export const LogExplorerPage: React.FC = () => {
       <section className="neu-card overflow-hidden" aria-label="Bảng kết quả bản ghi log">
         <div className="px-4 py-2.5 border-b border-neu-border/80 flex items-center justify-between text-xs text-ink-secondary">
           <span>
-            Nhấp bất kỳ dòng log nào để bung xem <strong className="text-ink-primary">Stack Trace</strong>,{' '}
-            <strong className="text-ink-primary">JSON Payload</strong> và lọc nhanh{' '}
+            Nhấp bất kỳ dòng log nào để xem chi tiết <strong className="text-ink-primary">Stack Trace</strong>,{' '}
+            <strong className="text-ink-primary">dữ liệu JSON</strong> và lọc nhanh theo{' '}
             <strong className="font-mono text-brand-navy">trace_id</strong>.
           </span>
           {expandedRowKey && (
@@ -743,9 +743,9 @@ export const LogExplorerPage: React.FC = () => {
                 <th className="py-2.5 pl-3 pr-1 w-8" aria-label="Mở rộng" />
                 <th className="py-2.5 px-3 whitespace-nowrap">Thời gian (UTC)</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Mức độ</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Service / Host</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Mã lỗi / Trace ID</th>
-                <th className="py-2.5 px-3">Nội dung Message</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Dịch vụ / Máy chủ</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Mã lỗi / Mã truy vết</th>
+                <th className="py-2.5 px-3">Nội dung sự kiện</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neu-border/70 text-xs">

@@ -45,10 +45,31 @@ import {
 } from '../lib/rules-ilm-api';
 
 const CHANNEL_OPTIONS: readonly { value: AlertChannelType; label: string }[] = [
-  { value: 'TELEGRAM', label: 'Telegram Bot' },
+  { value: 'TELEGRAM', label: 'Telegram' },
   { value: 'EMAIL', label: 'Email (SMTP)' },
-  { value: 'BOTH', label: 'Telegram + Email' },
+  { value: 'BOTH', label: 'Telegram & Email' },
 ];
+
+const CHANNEL_DISPLAY: Record<AlertChannelType, string> = {
+  TELEGRAM: 'Telegram',
+  EMAIL: 'Email',
+  BOTH: 'Telegram & Email',
+};
+
+const TIER_SHORT_LABEL: Record<IlmPhaseSummary['phase'], string> = {
+  hot: 'Nóng (Hot)',
+  warm: 'Ấm (Warm)',
+  cold: 'Lạnh (Cold)',
+  delete: 'Tự động xóa',
+};
+
+const CODEC_DISPLAY: Record<string, string> = {
+  default: 'Mặc định (LZ4)',
+  'default (LZ4)': 'Mặc định (LZ4)',
+  best_compression: 'Nén sâu (best_compression)',
+  'best_compression (DEFLATE)': 'Nén sâu (best_compression)',
+  'N/A': 'Không áp dụng',
+};
 
 const INITIAL_FORM: SaveAlertRulePayload = {
   ruleName: '',
@@ -144,7 +165,7 @@ export const RulesIlmPage: React.FC = () => {
       }
     } catch (err) {
       setErrorMsg(
-        extractApiErrorMessage(err, 'Không thể tải danh sách quy tắc cảnh báo hoặc cấu hình ILM.'),
+        extractApiErrorMessage(err, 'Không thể tải danh sách quy tắc cảnh báo hoặc cấu hình lưu trữ.'),
       );
     } finally {
       setLoading(false);
@@ -198,9 +219,7 @@ export const RulesIlmPage: React.FC = () => {
         });
         setRules((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
         setFeedbackMsg(
-          `Đã cập nhật nóng quy tắc "${updated.ruleName}" (0s downtime · Redis Pub/Sub gửi tới ${
-            updated.hotReloadSubscribers ?? 0
-          } alert-service subscriber).`,
+          `Đã cập nhật quy tắc "${updated.ruleName}" và áp dụng ngay cho hệ thống cảnh báo.`,
         );
       } else {
         const created = await createAlertRuleApi({
@@ -212,9 +231,7 @@ export const RulesIlmPage: React.FC = () => {
         });
         setRules((prev) => [...prev, created]);
         setFeedbackMsg(
-          `Đã tạo quy tắc "${created.ruleName}" và nạp nóng lên RAM alert-service (0s downtime · ${
-            created.hotReloadSubscribers ?? 0
-          } subscriber).`,
+          `Đã tạo quy tắc "${created.ruleName}" và kích hoạt ngay không cần khởi động lại.`,
         );
       }
       setModalOpen(false);
@@ -235,9 +252,7 @@ export const RulesIlmPage: React.FC = () => {
       });
       setRules((prev) => prev.map((r) => (r.id === updated.id ? updated : r)));
       setFeedbackMsg(
-        `Đã ${updated.isEnabled ? 'BẬT' : 'TẮT'} quy tắc "${updated.ruleName}" áp dụng tức thì 0s downtime (Pub/Sub: ${
-          updated.hotReloadSubscribers ?? 0
-        } subscriber).`,
+        `Đã ${updated.isEnabled ? 'bật' : 'tắt'} quy tắc "${updated.ruleName}" và áp dụng ngay lập tức.`,
       );
     } catch (err) {
       setErrorMsg(extractApiErrorMessage(err, 'Không thể thay đổi trạng thái quy tắc.'));
@@ -252,11 +267,9 @@ export const RulesIlmPage: React.FC = () => {
     setErrorMsg(null);
     setFeedbackMsg(null);
     try {
-      const res = await deleteAlertRuleApi(rule.id);
+      await deleteAlertRuleApi(rule.id);
       setRules((prev) => prev.filter((r) => r.id !== rule.id));
-      setFeedbackMsg(
-        `Đã xóa quy tắc "${rule.ruleName}" và đồng bộ RAM alert-service (${res.hotReloadSubscribers} subscriber).`,
-      );
+      setFeedbackMsg(`Đã xóa quy tắc "${rule.ruleName}" và cập nhật tức thì cho hệ thống cảnh báo.`);
     } catch (err) {
       setErrorMsg(extractApiErrorMessage(err, 'Không thể xóa quy tắc cảnh báo.'));
     } finally {
@@ -274,15 +287,15 @@ export const RulesIlmPage: React.FC = () => {
       const refreshedIlm = await fetchIlmStatusApi();
       setIlmStatus(refreshedIlm);
       setFeedbackMsg(
-        `Mô phỏng nén tầng Cold ILM thành công trên ${formatNumber(
+        `Chạy thử nén dữ liệu cũ thành công trên ${formatNumber(
           result.docsCompressed,
-        )} bản ghi: giảm ${result.compressionRatioVsRawPercent}% dung lượng so với log thô (${
-          result.meetsTarget60Percent ? 'ĐẠT >= 60%' : 'Cần thêm dữ liệu'
+        )} bản ghi: giảm ${result.compressionRatioVsRawPercent}% dung lượng so với dữ liệu gốc (${
+          result.meetsTarget60Percent ? 'Đạt mục tiêu ≥ 60%' : 'Cần thêm dữ liệu'
         }).`,
       );
     } catch (err) {
       setErrorMsg(
-        extractApiErrorMessage(err, 'Không thể chạy mô phỏng nén Cold ILM trên Elasticsearch.'),
+        extractApiErrorMessage(err, 'Không thể chạy thử nghiệm nén dữ liệu cũ trên Elasticsearch.'),
       );
     } finally {
       setSimulatingCold(false);
@@ -332,20 +345,19 @@ export const RulesIlmPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="text-base sm:text-lg font-bold text-ink-primary flex items-center gap-2">
                 <ShieldAlert className="h-5 w-5 text-brand-navy" aria-hidden="true" />
-                <span>Quy tắc Cảnh báo Động (Alert Rules)</span>
+                <span>Quy tắc cảnh báo tự động</span>
               </h2>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-brand-teal/40 bg-brand-teal/15 px-3 py-0.5 text-xs font-semibold text-brand-teal">
                 <Radio className="h-3.5 w-3.5 animate-pulse" aria-hidden="true" />
-                Áp dụng nóng 0s downtime
+                Áp dụng ngay, không gián đoạn
               </span>
               <span className="neu-inset px-2.5 py-0.5 text-xs font-mono text-ink-secondary tabular-nums">
                 {enabledCount}/{rules.length} quy tắc đang bật
               </span>
             </div>
             <p className="text-xs sm:text-sm text-ink-secondary">
-              Mọi thay đổi được lưu PostgreSQL, ghi <code>audit_logs</code> và phát kênh Redis
-              Pub/Sub <code>rules:updated</code> để <code>alert-service</code> nạp lại ngay trên RAM
-              (BR-11 / TC-F09).
+              Mọi thay đổi quy tắc được lưu lịch sử thao tác và áp dụng tức thì mà không cần khởi
+              động lại hệ thống.
             </p>
           </div>
 
@@ -422,7 +434,7 @@ export const RulesIlmPage: React.FC = () => {
                         ) : (
                           <Send className="h-3.5 w-3.5 text-brand-sky" aria-hidden="true" />
                         )}
-                        <span>{rule.notifyChannel}</span>
+                        <span>{CHANNEL_DISPLAY[rule.notifyChannel] ?? rule.notifyChannel}</span>
                       </span>
                     </td>
                     <td className="py-3.5 px-3 align-top text-center">
@@ -470,7 +482,7 @@ export const RulesIlmPage: React.FC = () => {
                             disabled={deletingId === rule.id}
                             onClick={() => void handleDeleteRule(rule)}
                             className="neu-btn px-2.5 py-1.5 text-xs text-sev-fatalText hover:text-sev-fatalText"
-                            title="Xóa quy tắc (Chỉ dành cho Admin)"
+                            title="Xóa quy tắc (Chỉ dành cho Quản trị viên)"
                           >
                             {deletingId === rule.id ? (
                               <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -506,34 +518,33 @@ export const RulesIlmPage: React.FC = () => {
             <div className="flex flex-wrap items-center gap-2.5">
               <h2 className="text-base sm:text-lg font-bold text-ink-primary flex items-center gap-2">
                 <Archive className="h-5 w-5 text-brand-navy" aria-hidden="true" />
-                <span>Vòng đời Lưu trữ 4 tầng Elasticsearch ILM</span>
+                <span>Chính sách lưu trữ dữ liệu theo thời gian (4 tầng)</span>
               </h2>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-mono font-semibold ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-0.5 text-xs font-semibold ${
                   ilmStatus?.policyExists
                     ? 'bg-brand-teal/15 text-brand-teal border-brand-teal/40'
                     : 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50'
                 }`}
               >
                 <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-                {ilmStatus?.policyName ?? 'csla-ilm-policy'} ·{' '}
-                {ilmStatus?.policyExists ? 'ACTIVE' : 'PENDING'}
+                {ilmStatus?.policyExists ? 'Đang áp dụng' : 'Chưa kích hoạt'}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-ink-secondary">
-              Tự động luân chuyển chỉ mục theo tuổi (Bảng 3.11 / BR-08): Hot (1–7d) → Warm (8–30d) →
-              Cold (31–90d, nén <code>best_compression</code> ≥ 60%) → Delete (&gt; 90d).
+              Tự động phân tầng, nén dữ liệu cũ và dọn dẹp theo thời gian lưu trữ trên Elasticsearch:
+              Nóng (1–7 ngày) → Ấm (8–30 ngày) → Lạnh (31–90 ngày, nén sâu ≥ 60%) → Tự xóa (&gt; 90 ngày).
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
             {ilmStatus && (
               <div className="neu-inset px-3 py-1.5 text-xs font-mono text-ink-secondary tabular-nums">
-                {ilmStatus.totals.indexCount} chỉ mục ·{' '}
+                {ilmStatus.totals.indexCount} nhóm dữ liệu ·{' '}
                 <strong className="text-ink-primary">
                   {formatNumber(ilmStatus.totals.totalDocs)}
                 </strong>{' '}
-                docs · {formatBytes(ilmStatus.totals.totalStoreSizeBytes)}
+                bản ghi · {formatBytes(ilmStatus.totals.totalStoreSizeBytes)}
               </div>
             )}
             <button
@@ -548,12 +559,12 @@ export const RulesIlmPage: React.FC = () => {
               ) : (
                 <Snowflake className="h-4 w-4" aria-hidden="true" />
               )}
-              <span>{simulatingCold ? 'Đang nén Cold ILM...' : 'Mô phỏng nén Cold (ILM)'}</span>
+              <span>{simulatingCold ? 'Đang chạy thử nén...' : 'Chạy thử nén dữ liệu cũ'}</span>
             </button>
           </div>
         </div>
 
-        {/* 4-Tier Horizontal ILM Cards */}
+        {/* 4 Thẻ vòng đời lưu trữ dữ liệu */}
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {(ilmStatus?.phases ?? []).map((phase, idx) => {
             const meta = PHASE_META[phase.phase];
@@ -567,11 +578,11 @@ export const RulesIlmPage: React.FC = () => {
                 <div className="space-y-2.5 pt-1">
                   <div className="flex items-center justify-between gap-2">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold uppercase ${meta.badgeClass}`}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-bold ${meta.badgeClass}`}
                     >
                       <Icon className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>
-                        {idx + 1}. {phase.phase}
+                        {idx + 1}. {TIER_SHORT_LABEL[phase.phase]}
                       </span>
                     </span>
                     <span className="font-mono text-xs font-semibold text-ink-primary tabular-nums">
@@ -585,10 +596,12 @@ export const RulesIlmPage: React.FC = () => {
                   <p className="text-xs text-ink-secondary leading-relaxed">{phase.description}</p>
                 </div>
 
-                <div className="pt-2.5 border-t border-neu-border/80 space-y-1.5 text-[11px] font-mono">
-                  <div className="flex items-center justify-between text-ink-secondary">
-                    <span>Codec:</span>
-                    <strong className="text-ink-primary">{phase.codec}</strong>
+                <div className="pt-2.5 border-t border-neu-border/80 space-y-1.5 text-[11px]">
+                  <div className="flex items-center justify-between gap-2 text-ink-secondary">
+                    <span>Chuẩn nén:</span>
+                    <strong className="font-mono text-ink-primary text-right">
+                      {CODEC_DISPLAY[phase.codec] ?? phase.codec}
+                    </strong>
                   </div>
                   <div className="flex items-center justify-between text-ink-secondary">
                     <span>Chế độ ghi:</span>
@@ -596,10 +609,10 @@ export const RulesIlmPage: React.FC = () => {
                       {phase.readOnly ? (
                         <>
                           <Lock className="h-3 w-3 text-brand-navy" aria-hidden="true" />
-                          <span>Read-Only</span>
+                          <span>Chỉ đọc</span>
                         </>
                       ) : (
-                        <span className="text-brand-teal">Read / Write</span>
+                        <span className="text-brand-teal">Đọc &amp; Ghi</span>
                       )}
                     </span>
                   </div>
@@ -609,7 +622,7 @@ export const RulesIlmPage: React.FC = () => {
           })}
         </div>
 
-        {/* Live Cold Compression Benchmark Result Card (TC-F05 / TC-NFR06) */}
+        {/* Kết quả chạy thử nén dữ liệu cũ */}
         {simResult && (
           <div
             className="neu-card border-brand-navy/30 p-4 sm:p-5 space-y-3"
@@ -619,19 +632,19 @@ export const RulesIlmPage: React.FC = () => {
               <div className="flex items-center gap-2">
                 <Snowflake className="h-5 w-5 text-brand-navy" aria-hidden="true" />
                 <h3 className="text-sm sm:text-base font-bold text-brand-navy">
-                  Kết quả Kiểm chứng Nén tầng Cold (<code>{simResult.coldIndex}</code>)
+                  Kết quả chạy thử nén dữ liệu cũ (<code>{simResult.coldIndex}</code>)
                 </h3>
               </div>
               <span
-                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold font-mono tabular-nums ${
+                className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold tabular-nums ${
                   simResult.meetsTarget60Percent
                     ? 'bg-brand-teal/15 text-brand-teal border-brand-teal/40'
                     : 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50'
                 }`}
               >
                 <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                Nén {simResult.compressionRatioVsRawPercent}% vs Raw JSON (
-                {simResult.meetsTarget60Percent ? 'ĐẠT ≥ 60% TC-F05' : '< 60%'})
+                Giảm {simResult.compressionRatioVsRawPercent}% so với dữ liệu gốc (
+                {simResult.meetsTarget60Percent ? 'Đạt mục tiêu ≥ 60%' : 'Dưới 60%'})
               </span>
             </div>
 
@@ -646,92 +659,94 @@ export const RulesIlmPage: React.FC = () => {
                 </div>
               </div>
               <div className="neu-inset p-3">
-                <div className="text-ink-muted">Log JSON thô</div>
+                <div className="text-ink-muted">Dữ liệu JSON gốc</div>
                 <div className="mt-1 font-mono text-base font-bold tabular-nums text-ink-primary">
                   {formatBytes(simResult.rawPayloadBytes)}
                 </div>
                 <div className="text-[11px] text-ink-muted font-mono">
-                  ~{simResult.avgRawDocBytes} B/doc
+                  ~{simResult.avgRawDocBytes} B/bản ghi
                 </div>
               </div>
               <div className="neu-inset p-3">
-                <div className="text-ink-muted">Hot Shard (LZ4)</div>
+                <div className="text-ink-muted">Dung lượng tầng Nóng</div>
                 <div className="mt-1 font-mono text-base font-bold tabular-nums text-sev-criticalText">
                   {formatBytes(simResult.hotStoreSizeBytes)}
                 </div>
-                <div className="text-[11px] text-ink-muted font-mono">default codec</div>
+                <div className="text-[11px] text-ink-muted">Chuẩn nén mặc định</div>
               </div>
               <div className="neu-inset p-3">
-                <div className="text-ink-muted">Cold Shard (DEFLATE)</div>
+                <div className="text-ink-muted">Dung lượng tầng Lạnh</div>
                 <div className="mt-1 font-mono text-base font-bold tabular-nums text-brand-teal">
                   {formatBytes(simResult.coldStoreSizeBytes)}
                 </div>
                 <div className="text-[11px] text-ink-muted font-mono">
-                  best_compression · 1 seg
+                  best_compression · 1 phân đoạn
                 </div>
               </div>
               <div className="neu-inset p-3 col-span-2 lg:col-span-1">
-                <div className="text-ink-muted">Giảm thêm vs Hot</div>
+                <div className="text-ink-muted">Tiết kiệm thêm vs Nóng</div>
                 <div className="mt-1 font-mono text-base font-bold tabular-nums text-brand-navy">
                   -{simResult.compressionRatioVsHotPercent}%
                 </div>
                 <div className="text-[11px] text-ink-muted font-mono">
-                  Read-Only · {simResult.durationMs}ms
+                  Chỉ đọc · {simResult.durationMs} ms
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* Active Managed Indices Table */}
+        {/* Bảng các nhóm dữ liệu đang quản lý */}
         <div className="space-y-2.5">
           <h3 className="text-xs font-bold uppercase tracking-wider text-ink-muted flex items-center gap-1.5">
             <Database className="h-3.5 w-3.5 text-brand-navy" aria-hidden="true" />
-            <span>Các chỉ mục Elasticsearch đang quản lý theo ILM (logs-*)</span>
+            <span>Các nhóm dữ liệu đang quản lý trên Elasticsearch</span>
           </h3>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse min-w-[660px]">
               <thead>
                 <tr className="border-b border-neu-border/80 text-[11px] font-bold uppercase tracking-wider text-ink-muted">
-                  <th className="py-2.5 px-3">Tên chỉ mục (Index)</th>
+                  <th className="py-2.5 px-3">Tên nhóm dữ liệu (Index)</th>
                   <th className="py-2.5 px-3">Tầng lưu trữ</th>
                   <th className="py-2.5 px-3 text-right">Số bản ghi</th>
                   <th className="py-2.5 px-3 text-right">Dung lượng đĩa</th>
-                  <th className="py-2.5 px-3">Codec nén</th>
-                  <th className="py-2.5 px-3">Trạng thái ghi</th>
+                  <th className="py-2.5 px-3">Chuẩn nén</th>
+                  <th className="py-2.5 px-3">Trạng thái</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-neu-border/50 text-xs font-mono">
+              <tbody className="divide-y divide-neu-border/50 text-xs">
                 {(ilmStatus?.indices ?? []).map((idx) => {
                   const tierStyle = PHASE_META[idx.tier];
                   return (
                     <tr key={idx.index} className="hover:bg-neu-bg/50">
-                      <td className="py-2.5 px-3 font-semibold text-ink-primary flex items-center gap-2">
+                      <td className="py-2.5 px-3 font-mono font-semibold text-ink-primary flex items-center gap-2">
                         <HardDrive className="h-3.5 w-3.5 text-brand-navy shrink-0" aria-hidden="true" />
                         <span>{idx.index}</span>
                       </td>
                       <td className="py-2.5 px-3">
                         <span
-                          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold uppercase ${tierStyle.badgeClass}`}
+                          className={`inline-flex items-center rounded-md border px-2 py-0.5 text-[11px] font-bold ${tierStyle.badgeClass}`}
                         >
-                          {idx.tier}
+                          {TIER_SHORT_LABEL[idx.tier]}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 text-right tabular-nums text-ink-primary">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-ink-primary">
                         {formatNumber(idx.docsCount)}
                       </td>
-                      <td className="py-2.5 px-3 text-right tabular-nums text-ink-primary font-semibold">
+                      <td className="py-2.5 px-3 text-right font-mono tabular-nums text-ink-primary font-semibold">
                         {formatBytes(idx.storeSizeBytes)}
                       </td>
-                      <td className="py-2.5 px-3 text-ink-secondary">{idx.codec}</td>
+                      <td className="py-2.5 px-3 text-ink-secondary">
+                        {CODEC_DISPLAY[idx.codec] ?? idx.codec}
+                      </td>
                       <td className="py-2.5 px-3">
                         {idx.isReadOnly ? (
                           <span className="inline-flex items-center gap-1 text-brand-navy font-semibold">
                             <Lock className="h-3 w-3" aria-hidden="true" />
-                            <span>READ-ONLY</span>
+                            <span>Chỉ đọc</span>
                           </span>
                         ) : (
-                          <span className="text-brand-teal font-semibold">ACTIVE WRITE</span>
+                          <span className="text-brand-teal font-semibold">Đang ghi</span>
                         )}
                       </td>
                     </tr>
@@ -739,8 +754,8 @@ export const RulesIlmPage: React.FC = () => {
                 })}
                 {(ilmStatus?.indices.length ?? 0) === 0 && (
                   <tr>
-                    <td colSpan={6} className="py-6 text-center text-ink-muted font-sans">
-                      Chưa tìm thấy chỉ mục <code>logs-*</code> nào trên Elasticsearch.
+                    <td colSpan={6} className="py-6 text-center text-ink-muted">
+                      Chưa có nhóm dữ liệu log nào trên Elasticsearch.
                     </td>
                   </tr>
                 )}
@@ -764,10 +779,10 @@ export const RulesIlmPage: React.FC = () => {
             <div className="flex items-start justify-between gap-3 border-b border-neu-border/80 pb-3.5">
               <div>
                 <h3 id="rule-modal-title" className="text-base sm:text-lg font-bold text-ink-primary">
-                  {editingRule ? 'Cập nhật Quy tắc Cảnh báo Động' : 'Tạo Quy tắc Cảnh báo Mới'}
+                  {editingRule ? 'Cập nhật quy tắc cảnh báo' : 'Tạo quy tắc cảnh báo mới'}
                 </h3>
                 <p className="text-xs text-ink-muted mt-0.5">
-                  Áp dụng trực tiếp lên RAM <code>alert-service</code> sau khi lưu (0s downtime).
+                  Thay đổi có hiệu lực ngay lập tức sau khi lưu, không làm gián đoạn dịch vụ.
                 </p>
               </div>
               <button
@@ -810,7 +825,7 @@ export const RulesIlmPage: React.FC = () => {
                   htmlFor="rule-cond"
                   className="block text-xs font-semibold text-ink-secondary mb-1.5"
                 >
-                  Biểu thức điều kiện (Condition Expression) *
+                  Điều kiện kích hoạt *
                 </label>
                 <input
                   id="rule-cond"
@@ -884,7 +899,7 @@ export const RulesIlmPage: React.FC = () => {
                     htmlFor="rule-threshold"
                     className="block text-xs font-semibold text-ink-secondary mb-1.5"
                   >
-                    Ngưỡng số lượng lỗi (Threshold)
+                    Số lỗi tối thiểu để cảnh báo
                   </label>
                   <input
                     id="rule-threshold"
@@ -951,7 +966,7 @@ export const RulesIlmPage: React.FC = () => {
                   ) : (
                     <Zap className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span>{editingRule ? 'Lưu & Nạp nóng' : 'Tạo & Nạp nóng'}</span>
+                  <span>{editingRule ? 'Lưu & Áp dụng ngay' : 'Tạo & Áp dụng ngay'}</span>
                 </button>
               </div>
             </form>

@@ -28,9 +28,9 @@ import {
 
 const STATUS_TABS: readonly { value: '' | IncidentStatus; label: string }[] = [
   { value: '', label: 'Tất cả' },
-  { value: 'OPEN', label: 'Mới mở (OPEN)' },
-  { value: 'INVESTIGATING', label: 'Đang xử lý (INVESTIGATING)' },
-  { value: 'RESOLVED', label: 'Đã đóng (RESOLVED)' },
+  { value: 'OPEN', label: 'Mới mở' },
+  { value: 'INVESTIGATING', label: 'Đang xử lý' },
+  { value: 'RESOLVED', label: 'Đã khắc phục' },
 ] as const;
 
 const STATUS_META: Record<
@@ -46,9 +46,15 @@ const STATUS_META: Record<
     badgeClass: 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50',
   },
   RESOLVED: {
-    label: 'Đã đóng',
+    label: 'Đã khắc phục',
     badgeClass: 'bg-brand-teal/15 text-brand-teal border-brand-teal/40',
   },
+};
+
+const CHANNEL_LABEL: Record<string, string> = {
+  TELEGRAM: 'Telegram',
+  EMAIL: 'Email',
+  BOTH: 'Telegram & Email',
 };
 
 function formatDateTime(iso: string | null): string {
@@ -115,8 +121,9 @@ export const IncidentsPage: React.FC = () => {
     setFeedbackMsg(null);
     try {
       await updateIncidentStatusApi(incident.id, nextStatus);
+      const nextLabel = STATUS_META[nextStatus]?.label ?? nextStatus;
       setFeedbackMsg(
-        `Đã chuyển trạng thái sự cố "${incident.ruleName}" (${incident.serviceName}) sang ${nextStatus} và ghi nhận vào audit_logs.`,
+        `Đã chuyển trạng thái sự cố "${incident.ruleName}" (${incident.serviceName}) sang "${nextLabel}".`,
       );
       await loadIncidents();
     } catch (err) {
@@ -149,11 +156,11 @@ export const IncidentsPage: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      {/* 1. 4 Extruded Soft UI KPI Cards (Deduplication Proof — TC-F04 / BR-03) */}
+      {/* 1. 4 Thẻ chỉ số tổng hợp sự cố */}
       <section className="grid grid-cols-2 lg:grid-cols-4 gap-4" aria-label="Tổng hợp trạng thái sự cố">
         <div className="neu-card p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-ink-secondary">
-            <span>Sự cố Mới mở (OPEN)</span>
+            <span>Sự cố mới mở</span>
             <Flame className="h-4 w-4 text-sev-fatalBorder" aria-hidden="true" />
           </div>
           <div className="font-mono text-2xl font-bold text-sev-fatalText tabular-nums">
@@ -164,13 +171,13 @@ export const IncidentsPage: React.FC = () => {
 
         <div className="neu-card p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-ink-secondary">
-            <span>Đang điều tra</span>
+            <span>Đang xử lý</span>
             <Wrench className="h-4 w-4 text-sev-warnBorder" aria-hidden="true" />
           </div>
           <div className="font-mono text-2xl font-bold text-sev-warnText tabular-nums">
             {summary.investigating}
           </div>
-          <div className="text-[11px] text-ink-muted">Trạng thái INVESTIGATING</div>
+          <div className="text-[11px] text-ink-muted">Kỹ sư đang kiểm tra nguyên nhân</div>
         </div>
 
         <div className="neu-card p-4 space-y-2">
@@ -181,18 +188,18 @@ export const IncidentsPage: React.FC = () => {
           <div className="font-mono text-2xl font-bold text-brand-teal tabular-nums">
             {summary.resolved}
           </div>
-          <div className="text-[11px] text-ink-muted">Trạng thái RESOLVED</div>
+          <div className="text-[11px] text-ink-muted">Sự cố đã xử lý hoàn tất</div>
         </div>
 
         <div className="neu-card p-4 space-y-2">
           <div className="flex items-center justify-between text-xs font-semibold text-ink-secondary">
-            <span>Log đã Gom nhóm</span>
+            <span>Tổng log đã gom nhóm</span>
             <Layers className="h-4 w-4 text-brand-navy" aria-hidden="true" />
           </div>
           <div className="font-mono text-2xl font-bold text-brand-navy tabular-nums">
             {summary.totalGroupedEvents.toLocaleString('vi-VN')}
           </div>
-          <div className="text-[11px] text-ink-muted">Redis SET NX EX 60s chống bão tin</div>
+          <div className="text-[11px] text-ink-muted">Tự động gom lỗi trùng trong 60 giây</div>
         </div>
       </section>
 
@@ -233,7 +240,7 @@ export const IncidentsPage: React.FC = () => {
               type="text"
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
-              placeholder="Tìm dịch vụ, host, mã lỗi..."
+              placeholder="Tìm dịch vụ, máy chủ, mã lỗi..."
               className="neu-input pl-8 py-2 text-xs"
               aria-label="Tìm kiếm sự cố"
             />
@@ -277,9 +284,9 @@ export const IncidentsPage: React.FC = () => {
           <div className="px-4 py-2.5 border-b border-neu-border/80 bg-sev-warnBg/40 text-xs text-sev-warnText flex items-center gap-2">
             <Lock className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
             <span>
-              Chế độ chỉ xem (<strong className="font-mono">MANAGER</strong>): Bạn có thể theo dõi
-              toàn bộ sự cố &amp; số liệu khử trùng lặp; thao tác chuyển trạng thái chỉ dành cho{' '}
-              <strong className="font-mono">ADMIN / SRE_DEV</strong>.
+              Chế độ chỉ xem (<strong>Quản lý</strong>): Bạn có thể theo dõi toàn bộ sự cố và số
+              liệu gom nhóm; quyền cập nhật trạng thái xử lý chỉ dành cho{' '}
+              <strong>Quản trị viên</strong> và <strong>Kỹ sư vận hành</strong>.
             </span>
           </div>
         )}
@@ -288,12 +295,12 @@ export const IncidentsPage: React.FC = () => {
           <table className="w-full text-left border-collapse">
             <thead>
               <tr className="border-b border-neu-border bg-neu-inset/60 text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                <th className="py-2.5 px-3 whitespace-nowrap">Mức độ &amp; Quy tắc</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Dịch vụ / Host</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Mã lỗi &amp; Mô tả</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Khử trùng lặp (60s)</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Thời gian phát sinh</th>
-                <th className="py-2.5 px-3 whitespace-nowrap">Trạng thái &amp; Thao tác</th>
+                <th className="py-2.5 px-2.5 whitespace-nowrap">Mức độ &amp; Quy tắc</th>
+                <th className="py-2.5 px-2.5 whitespace-nowrap">Dịch vụ / Máy chủ</th>
+                <th className="py-2.5 px-2.5 whitespace-nowrap">Mã lỗi &amp; Mô tả</th>
+                <th className="py-2.5 px-2.5 whitespace-nowrap">Gom nhóm (60s)</th>
+                <th className="py-2.5 px-2.5 whitespace-nowrap">Phát sinh (UTC)</th>
+                <th className="py-2.5 px-2.5 whitespace-nowrap">Trạng thái &amp; Thao tác</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neu-border/70 text-xs">
@@ -301,7 +308,7 @@ export const IncidentsPage: React.FC = () => {
                 <tr>
                   <td colSpan={6} className="py-10 text-center text-ink-muted">
                     <Loader2 className="h-5 w-5 animate-spin inline mr-2" />
-                    Đang tải hồ sơ sự cố từ PostgreSQL 16...
+                    Đang tải danh sách sự cố...
                   </td>
                 </tr>
               ) : items.length === 0 ? (
@@ -317,35 +324,35 @@ export const IncidentsPage: React.FC = () => {
                   const isSaving = updatingId === inc.id;
                   return (
                     <tr key={inc.id} className="hover:bg-neu-inset/50 transition-colors">
-                      <td className="py-3 px-3 whitespace-nowrap space-y-1">
+                      <td className="py-3 px-2.5 whitespace-nowrap space-y-1">
                         <SeverityBadge severity={inc.severity} compact />
                         <div className="font-semibold text-ink-primary">{inc.ruleName}</div>
-                        <div className="font-mono text-[10px] text-ink-muted">
-                          Kênh: {inc.notifyChannel}
+                        <div className="text-[11px] text-ink-muted">
+                          Kênh: {CHANNEL_LABEL[inc.notifyChannel] ?? inc.notifyChannel}
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 font-mono whitespace-nowrap">
+                      <td className="py-3 px-2.5 font-mono whitespace-nowrap">
                         <div className="font-semibold text-ink-primary">{inc.serviceName}</div>
                         <div className="text-[11px] text-ink-muted">{inc.host}</div>
                       </td>
 
-                      <td className="py-3 px-3 max-w-xs">
-                        <div className="font-mono text-[11px] font-semibold text-sev-fatalText">
-                          {inc.errorCode || 'N/A'}
+                      <td className="py-3 px-2.5 max-w-[220px]">
+                        <div className="font-mono text-[11px] font-semibold text-sev-fatalText truncate">
+                          {inc.errorCode || 'Không có mã lỗi'}
                         </div>
                         <div className="font-mono text-[11px] text-ink-secondary truncate mt-0.5">
                           {inc.message || '—'}
                         </div>
                         {inc.traceId && (
                           <div className="font-mono text-[10px] text-brand-navy truncate mt-0.5">
-                            trace: {inc.traceId}
+                            trace_id: {inc.traceId}
                           </div>
                         )}
                       </td>
 
                       {/* Deduplicated Incident Count Badge (TC-F04 highlight) */}
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <div className="inline-flex flex-col gap-1">
                           <span className="inline-flex items-center gap-1.5 rounded-xl bg-brand-navy/10 border border-brand-navy/30 px-2.5 py-1 font-mono text-xs font-bold text-brand-navy tabular-nums">
                             <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
@@ -353,25 +360,28 @@ export const IncidentsPage: React.FC = () => {
                           </span>
                           {suppressed > 0 && (
                             <span className="text-[10px] font-semibold text-brand-teal font-mono">
-                              Đã chặn {suppressed.toLocaleString('vi-VN')} cảnh báo trùng lặp
+                              Đã chặn {suppressed.toLocaleString('vi-VN')} trùng lặp
                             </span>
                           )}
                         </div>
                       </td>
 
-                      <td className="py-3 px-3 font-mono text-[11px] text-ink-secondary whitespace-nowrap tabular-nums space-y-1">
-                        <div className="inline-flex items-center gap-1">
-                          <Clock className="h-3 w-3 text-ink-muted" aria-hidden="true" />
-                          <span>{formatDateTime(inc.triggeredAt)}</span>
+                      <td className="py-3 px-2.5 font-mono text-[11px] text-ink-secondary whitespace-nowrap tabular-nums space-y-0.5">
+                        <div className="inline-flex items-center gap-1 text-ink-primary font-medium">
+                          <Clock className="h-3 w-3 text-ink-muted shrink-0" aria-hidden="true" />
+                          <span>{formatDateTime(inc.triggeredAt).split(' ')[0]}</span>
+                        </div>
+                        <div className="text-[10px] text-ink-muted pl-4">
+                          {formatDateTime(inc.triggeredAt).split(' ').slice(1).join(' ')}
                         </div>
                         {inc.resolvedAt && (
                           <div className="text-[10px] text-brand-teal">
-                            Đóng: {formatDateTime(inc.resolvedAt)}
+                            Xong: {formatDateTime(inc.resolvedAt)}
                           </div>
                         )}
                       </td>
 
-                      <td className="py-3 px-3 whitespace-nowrap">
+                      <td className="py-3 px-2.5 whitespace-nowrap">
                         <div className="flex items-center gap-2">
                           {canModifyStatus ? (
                             <select
@@ -380,18 +390,18 @@ export const IncidentsPage: React.FC = () => {
                               onChange={(e) =>
                                 void handleStatusChange(inc, e.target.value as IncidentStatus)
                               }
-                              className={`rounded-xl border px-2.5 py-1.5 font-mono text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-navy ${statusMeta.badgeClass}`}
+                              className={`rounded-xl border px-2.5 py-1.5 text-xs font-semibold cursor-pointer focus:outline-none focus:ring-2 focus:ring-brand-navy ${statusMeta.badgeClass}`}
                               aria-label={`Đổi trạng thái sự cố ${inc.ruleName}`}
                             >
-                              <option value="OPEN">OPEN — Mới mở</option>
-                              <option value="INVESTIGATING">INVESTIGATING — Đang xử lý</option>
-                              <option value="RESOLVED">RESOLVED — Đã đóng</option>
+                              <option value="OPEN">Mới mở</option>
+                              <option value="INVESTIGATING">Đang xử lý</option>
+                              <option value="RESOLVED">Đã khắc phục</option>
                             </select>
                           ) : (
                             <span
-                              className={`inline-flex items-center rounded-xl border px-2.5 py-1 font-mono text-xs font-semibold ${statusMeta.badgeClass}`}
+                              className={`inline-flex items-center rounded-xl border px-2.5 py-1 text-xs font-semibold ${statusMeta.badgeClass}`}
                             >
-                              {inc.status} · {statusMeta.label}
+                              {statusMeta.label}
                             </span>
                           )}
 
@@ -400,7 +410,7 @@ export const IncidentsPage: React.FC = () => {
                               type="button"
                               onClick={() => handleJumpToLogs(inc)}
                               className="neu-btn px-2.5 py-1.5 text-xs"
-                              title="Mở ngay Log Explorer với bộ lọc sẵn theo sự cố này"
+                              title="Mở ngay trang Tra cứu Log với bộ lọc sẵn theo sự cố này"
                             >
                               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                               <span>Xem log</span>

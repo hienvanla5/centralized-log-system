@@ -27,7 +27,7 @@ function renderMaskedText(text: string): React.ReactNode {
       <span
         key={i}
         className="inline-block rounded bg-brand-teal/15 border border-brand-teal/40 px-1 py-0 text-brand-teal font-bold"
-        title="Dữ liệu nhạy cảm PII đã được che tự động (BR-04)"
+        title="Thông tin nhạy cảm đã được che tự động"
       >
         ***
       </span>
@@ -99,17 +99,17 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
     <tr className="bg-neu-bg/60">
       <td colSpan={colSpan} className="p-3 sm:p-4">
         <div className="neu-inset p-4 space-y-3.5">
-          {/* Action Toolbar: Click 3 `Filter by trace_id` prominently elevated */}
+          {/* Thanh công cụ thao tác nhanh */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 pb-3 border-b border-neu-border/80">
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={() => onFilterByTraceId(doc.trace_id)}
                 className="neu-btn-primary py-1.5 px-3.5 text-xs"
-                title="Truy vết toàn bộ chuỗi gọi liên dịch vụ theo trace_id này (Bước 3/3)"
+                title="Truy vết toàn bộ chuỗi xử lý liên dịch vụ theo mã trace_id này"
               >
                 <GitBranch className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Filter by trace_id</span>
+                <span>Lọc theo trace_id</span>
               </button>
 
               <button
@@ -118,7 +118,7 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
                 className="neu-btn py-1.5 px-3 text-xs"
               >
                 <Server className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Lọc Host</span>
+                <span>Lọc máy chủ</span>
               </button>
 
               <button
@@ -127,7 +127,7 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
                 className="neu-btn py-1.5 px-3 text-xs"
               >
                 <Tag className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Lọc Service</span>
+                <span>Lọc dịch vụ</span>
               </button>
 
               <button
@@ -140,7 +140,7 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
                 ) : (
                   <Link2 className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{copiedKey === 'deeplink' ? 'Đã chép Deep-link' : 'Deep-link'}</span>
+                <span>{copiedKey === 'deeplink' ? 'Đã sao chép liên kết' : 'Sao chép liên kết'}</span>
               </button>
 
               <button
@@ -153,20 +153,20 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
                 ) : (
                   <Copy className="h-3.5 w-3.5" aria-hidden="true" />
                 )}
-                <span>{copiedKey === 'json' ? 'Đã chép JSON' : 'Sao chép JSON'}</span>
+                <span>{copiedKey === 'json' ? 'Đã sao chép JSON' : 'Sao chép JSON'}</span>
               </button>
             </div>
 
             <div className="flex items-center gap-2">
               <span
-                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-[11px] font-semibold ${
                   doc.raw_masked
                     ? 'bg-brand-teal/10 text-brand-teal border-brand-teal/40'
                     : 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50'
                 }`}
               >
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                raw_masked: {String(doc.raw_masked)}
+                {doc.raw_masked ? 'Đã ẩn danh dữ liệu nhạy cảm' : 'Chưa ẩn danh'}
               </span>
 
               <div className="inline-flex rounded-xl bg-neu-surface p-0.5 shadow-neu-sm border border-white/80">
@@ -180,7 +180,7 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
                   }`}
                 >
                   <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Stack Trace &amp; Chi tiết</span>
+                  <span>Chi tiết &amp; Stack Trace</span>
                 </button>
                 <button
                   type="button"
@@ -192,7 +192,7 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
                   }`}
                 >
                   <Code2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>JSON Payload</span>
+                  <span>Dữ liệu JSON</span>
                 </button>
               </div>
             </div>
@@ -200,49 +200,33 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
 
           {activeTab === 'details' ? (
             <div className="space-y-3">
-              {/* Structured Metadata Strip (Table 3.10 Canonical Fields) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                <div className="rounded-xl bg-neu-surface/80 border border-white/80 px-3 py-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    trace_id
-                  </div>
-                  <div className="font-mono text-xs font-semibold text-brand-navy break-all mt-0.5">
-                    {doc.trace_id}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-neu-surface/80 border border-white/80 px-3 py-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    error_code
-                  </div>
-                  <div className="font-mono text-xs font-semibold text-sev-fatalText break-all mt-0.5">
-                    {doc.error_code || 'NONE'}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-neu-surface/80 border border-white/80 px-3 py-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    host / service_name
-                  </div>
-                  <div className="font-mono text-xs font-semibold text-ink-primary truncate mt-0.5">
-                    {doc.host} · {doc.service_name}
-                  </div>
-                </div>
-                <div className="rounded-xl bg-neu-surface/80 border border-white/80 px-3 py-2">
-                  <div className="text-[10px] font-semibold uppercase tracking-wider text-ink-muted">
-                    @timestamp (ISO-8601)
-                  </div>
-                  <div className="font-mono text-xs text-ink-primary tabular-nums mt-0.5">
+              {/* Dải định danh gọn (không lặp lại toàn bộ 4 thẻ lớn đã có ở dòng bảng) */}
+              <div className="flex flex-wrap items-center gap-x-5 gap-y-1.5 rounded-xl bg-neu-surface/80 border border-white/80 px-3.5 py-2 text-xs">
+                <span className="text-ink-muted">
+                  Mã truy vết:{' '}
+                  <strong className="font-mono text-brand-navy break-all">{doc.trace_id}</strong>
+                </span>
+                {doc.error_code && (
+                  <span className="text-ink-muted">
+                    Mã lỗi:{' '}
+                    <strong className="font-mono text-sev-fatalText">{doc.error_code}</strong>
+                  </span>
+                )}
+                <span className="text-ink-muted">
+                  Thời điểm (ISO-8601):{' '}
+                  <strong className="font-mono text-ink-primary tabular-nums">
                     {doc['@timestamp']}
-                  </div>
-                </div>
+                  </strong>
+                </span>
               </div>
 
-              {/* Stack Trace / Full Message Well */}
+              {/* Khung nội dung chi tiết & Stack Trace */}
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
                   <span>
                     {isMultilineStack
-                      ? 'Chi tiết Stack Trace / Thông điệp Ngoại lệ'
-                      : 'Thông điệp Nhật ký Đầy đủ (Message)'}
+                      ? 'Chi tiết Stack Trace & Thông điệp lỗi'
+                      : 'Nội dung nhật ký đầy đủ'}
                   </span>
                   <span className="font-mono text-ink-muted">{stackLines.length} dòng</span>
                 </div>
@@ -275,7 +259,7 @@ export const LogDetailRow: React.FC<LogDetailRowProps> = ({
               {extraMetadataEntries.length > 0 && (
                 <div className="space-y-1.5">
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-secondary">
-                    Metadata Bổ sung
+                    Thông tin bổ sung
                   </div>
                   <div className="flex flex-wrap gap-2">
                     {extraMetadataEntries.map(([key, value]) => (

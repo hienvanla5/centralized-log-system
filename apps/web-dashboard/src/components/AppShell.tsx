@@ -25,45 +25,45 @@ interface NavItemConfig {
 const NAV_ITEMS: readonly NavItemConfig[] = [
   {
     path: '/observability',
-    label: 'Tổng quan Pipeline',
-    subtitle: 'Observability & Kafka Lag',
+    label: 'Tổng quan Hệ thống',
+    subtitle: 'Giám sát luồng xử lý log',
     icon: Activity,
     allowedRoles: [RBAC_ROLES.ADMIN, RBAC_ROLES.SRE_DEV],
   },
   {
     path: '/logs',
     label: 'Tra cứu Log',
-    subtitle: 'Log Explorer & Stack Trace',
+    subtitle: 'Tìm kiếm & xem chi tiết lỗi',
     icon: Terminal,
     allowedRoles: [RBAC_ROLES.ADMIN, RBAC_ROLES.SRE_DEV],
   },
   {
     path: '/incidents',
     label: 'Quản lý Sự cố',
-    subtitle: 'Incidents & Dedup 60s',
+    subtitle: 'Theo dõi & gom nhóm cảnh báo',
     icon: Flame,
     allowedRoles: [RBAC_ROLES.ADMIN, RBAC_ROLES.SRE_DEV, RBAC_ROLES.MANAGER],
   },
   {
     path: '/rules',
-    label: 'Quy tắc & ILM',
-    subtitle: 'Alert Rules & 4-Tier ILM',
+    label: 'Quy tắc & Lưu trữ',
+    subtitle: 'Cảnh báo tự động & vòng đời dữ liệu',
     icon: ShieldAlert,
     allowedRoles: [RBAC_ROLES.ADMIN, RBAC_ROLES.SRE_DEV],
   },
   {
     path: '/reports',
     label: 'Báo cáo Ngày',
-    subtitle: 'SLA % & Xuất PDF / Excel',
+    subtitle: 'Thống kê vận hành & xuất tệp',
     icon: FileBarChart2,
     allowedRoles: [RBAC_ROLES.ADMIN, RBAC_ROLES.SRE_DEV, RBAC_ROLES.MANAGER],
   },
 ];
 
 const ROLE_DISPLAY: Record<RbacRoleName, { label: string; accent: string }> = {
-  ADMIN: { label: 'Administrator', accent: 'text-brand-navy border-brand-navy/30 bg-neu-surface' },
-  SRE_DEV: { label: 'SRE / Developer', accent: 'text-brand-teal border-brand-teal/30 bg-neu-surface' },
-  MANAGER: { label: 'Manager', accent: 'text-sev-warnText border-sev-warnBorder/40 bg-sev-warnBg/70' },
+  ADMIN: { label: 'Quản trị viên', accent: 'text-brand-navy border-brand-navy/30 bg-neu-surface' },
+  SRE_DEV: { label: 'Kỹ sư vận hành', accent: 'text-brand-teal border-brand-teal/30 bg-neu-surface' },
+  MANAGER: { label: 'Quản lý', accent: 'text-sev-warnText border-sev-warnBorder/40 bg-sev-warnBg/70' },
 };
 
 export const AppShell: React.FC = () => {
@@ -100,10 +100,10 @@ export const AppShell: React.FC = () => {
             </div>
             <div className="min-w-0">
               <div className="font-bold text-base tracking-tight text-brand-navy leading-tight">
-                CSLA Platform
+                Hệ thống CSLA
               </div>
               <div className="text-[11px] font-medium text-ink-muted truncate">
-                Centralized Log Analytics
+                Phân tích Log Tập trung
               </div>
             </div>
           </div>
@@ -147,15 +147,15 @@ export const AppShell: React.FC = () => {
 
           <div className="mt-4 pt-4 border-t border-neu-border/80">
             <div className="neu-inset px-3 py-2.5 text-xs text-ink-secondary space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-semibold text-ink-primary">Hot / Cold EDA</span>
-                <span className="inline-flex items-center gap-1.5 text-brand-teal font-semibold">
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-semibold text-ink-primary whitespace-nowrap">Trạng thái</span>
+                <span className="inline-flex items-center gap-1.5 text-brand-teal font-semibold whitespace-nowrap">
                   <span className="h-2 w-2 rounded-full bg-brand-teal animate-pulse" />
-                  Live
+                  Hoạt động
                 </span>
               </div>
-              <div className="font-mono text-[11px] text-ink-muted tabular-nums">
-                Dedup 60s · Cache 30s
+              <div className="text-[11px] text-ink-muted">
+                Giám sát &amp; cảnh báo trực tuyến
               </div>
             </div>
           </div>
@@ -176,7 +176,7 @@ export const AppShell: React.FC = () => {
                   <div className="h-9 w-9 rounded-xl bg-brand-navy text-white flex items-center justify-center">
                     <ShieldCheck className="h-5 w-5" />
                   </div>
-                  <span className="font-bold text-brand-navy">CSLA Platform</span>
+                  <span className="font-bold text-brand-navy">Hệ thống CSLA</span>
                 </div>
                 <button
                   type="button"
@@ -228,7 +228,7 @@ export const AppShell: React.FC = () => {
             </button>
             <div className="min-w-0">
               <h1 className="text-base sm:text-lg font-bold text-ink-primary truncate">
-                {activeNav?.label ?? 'CSLA Web Dashboard'}
+                {activeNav?.label ?? 'Hệ thống CSLA'}
               </h1>
               <p className="text-xs text-ink-muted truncate hidden sm:block">
                 {activeNav?.subtitle ?? 'Hệ thống Phân tích Log Máy chủ & Cảnh báo Sự cố Tập trung'}

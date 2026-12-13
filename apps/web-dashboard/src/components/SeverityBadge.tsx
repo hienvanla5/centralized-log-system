@@ -12,27 +12,33 @@ const SEVERITY_STYLES: Record<
   {
     classes: string;
     label: LogSeverity;
+    tooltip: string;
   }
 > = {
   FATAL: {
     classes: 'bg-sev-fatalBg text-sev-fatalText border-sev-fatalBorder/60',
     label: 'FATAL',
+    tooltip: 'Lỗi nghiêm trọng nhất (hệ thống/dịch vụ gián đoạn)',
   },
   CRITICAL: {
     classes: 'bg-sev-criticalBg text-sev-criticalText border-sev-criticalBorder/60',
     label: 'CRITICAL',
+    tooltip: 'Mức nguy cấp cần xử lý khẩn',
   },
   ERROR: {
     classes: 'bg-sev-errorBg text-sev-errorText border-sev-errorBorder/50',
     label: 'ERROR',
+    tooltip: 'Lỗi phát sinh trong quá trình xử lý',
   },
   WARN: {
     classes: 'bg-sev-warnBg text-sev-warnText border-sev-warnBorder/50',
     label: 'WARN',
+    tooltip: 'Cảnh báo bất thường cần theo dõi',
   },
   INFO: {
     classes: 'bg-sev-infoBg text-sev-infoText border-sev-infoBorder/40',
     label: 'INFO',
+    tooltip: 'Thông tin hoạt động bình thường',
   },
 };
 
@@ -62,6 +68,7 @@ export const SeverityBadge: React.FC<SeverityBadgeProps> = ({ severity, compact 
 
   return (
     <span
+      title={style.tooltip}
       className={`inline-flex items-center gap-1.5 rounded-lg border font-mono font-semibold tracking-wide ${
         compact ? 'px-2 py-0.5 text-[11px]' : 'px-2.5 py-1 text-xs'
       } ${style.classes}`}

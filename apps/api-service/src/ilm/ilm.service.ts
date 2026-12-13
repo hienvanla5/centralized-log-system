@@ -364,17 +364,17 @@ export class IlmService {
     return [
       {
         phase: 'hot',
-        label: 'Hot Tier (Truy vấn nhanh)',
+        label: 'Truy vấn tốc độ cao',
         minAge: rawPhases.hot?.min_age ?? '0ms',
         ageWindow: '1 – 7 ngày',
         codec: 'default (LZ4)',
         readOnly: false,
         actions: Object.keys(rawPhases.hot?.actions ?? { set_priority: {} }),
-        description: 'Ghi/đọc trực tiếp tốc độ cao, phục vụ điều tra sự cố p95 <= 3 giây.',
+        description: 'Lưu dữ liệu mới phát sinh để tìm kiếm và điều tra sự cố nhanh chóng.',
       },
       {
         phase: 'warm',
-        label: 'Warm Tier (Chỉ đọc & Gộp phân đoạn)',
+        label: 'Lưu trữ chỉ đọc & tối ưu bộ nhớ',
         minAge: rawPhases.warm?.min_age ?? '7d',
         ageWindow: '8 – 30 ngày',
         codec: 'default (LZ4)',
@@ -382,27 +382,27 @@ export class IlmService {
         actions: Object.keys(
           rawPhases.warm?.actions ?? { readonly: {}, forcemerge: {}, set_priority: {} },
         ),
-        description: 'Chuyển sang trạng thái chỉ đọc (readonly) và gộp segment (forcemerge=1) giảm RAM.',
+        description: 'Chuyển sang chế độ chỉ đọc và gộp phân mảnh dữ liệu để tiết kiệm RAM.',
       },
       {
         phase: 'cold',
-        label: 'Cold Tier (Nén sâu >= 60%)',
+        label: 'Nén sâu tiết kiệm ≥ 60% dung lượng',
         minAge: rawPhases.cold?.min_age ?? '30d',
         ageWindow: '31 – 90 ngày',
         codec: 'best_compression (DEFLATE)',
         readOnly: true,
         actions: ['readonly', 'forcemerge(1)', 'best_compression'],
-        description: 'Lưu trữ dài hạn bằng thuật toán nén best_compression giảm >= 60% dung lượng so với log thô.',
+        description: 'Lưu trữ dài hạn bằng thuật toán nén sâu best_compression, giảm trên 60% ổ đĩa.',
       },
       {
         phase: 'delete',
-        label: 'Delete Tier (Tự động giải phóng)',
+        label: 'Tự động dọn dẹp dữ liệu hết hạn',
         minAge: rawPhases.delete?.min_age ?? '90d',
         ageWindow: '> 90 ngày',
         codec: 'N/A',
         readOnly: true,
         actions: Object.keys(rawPhases.delete?.actions ?? { delete: {} }),
-        description: 'Tự động xóa vĩnh viễn chỉ mục quá 90 ngày, ngăn tràn ổ cứng cụm Elasticsearch.',
+        description: 'Tự động xóa vĩnh viễn dữ liệu quá 90 ngày nhằm tránh đầy ổ cứng lưu trữ.',
       },
     ];
   }

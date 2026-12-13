@@ -43,7 +43,7 @@ apiClient.interceptors.response.use(
       error.message =
         typeof serverMsg === 'string' && serverMsg.length > 0
           ? serverMsg
-          : 'Bạn không có quyền thực hiện thao tác này (HTTP 403 Forbidden).';
+          : 'Bạn không có quyền thực hiện thao tác này (HTTP 403).';
     }
 
     return Promise.reject(error);

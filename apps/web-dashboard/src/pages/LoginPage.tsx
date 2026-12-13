@@ -37,27 +37,27 @@ interface DemoAccountPreset {
 
 const DEMO_ACCOUNTS: readonly DemoAccountPreset[] = [
   {
-    label: 'Admin',
+    label: 'Quản trị viên',
     roleBadge: 'ADMIN',
     username: 'admin',
     password: 'Admin@2026!',
-    summary: 'Toàn quyền hệ thống',
+    summary: 'Toàn quyền',
     accent: 'text-brand-navy border-brand-navy/30',
   },
   {
-    label: 'SRE / Dev',
+    label: 'Kỹ sư vận hành',
     roleBadge: 'SRE_DEV',
     username: 'engineer',
     password: 'Eng@2026!',
-    summary: 'Log Explorer & Pipeline',
+    summary: 'Giám sát & tra cứu',
     accent: 'text-brand-teal border-brand-teal/30',
   },
   {
-    label: 'Manager',
+    label: 'Quản lý',
     roleBadge: 'MANAGER',
     username: 'manager',
     password: 'Mgr@2026!',
-    summary: 'Báo cáo & Sự cố',
+    summary: 'Báo cáo & sự cố',
     accent: 'text-sev-warnText border-sev-warnBorder/40',
   },
 ] as const;
@@ -151,10 +151,10 @@ export const LoginPage: React.FC = () => {
             </div>
             <div className="space-y-1">
               <h1 className="text-2xl font-bold tracking-tight text-brand-navy">
-                CSLA Platform
+                Hệ thống CSLA
               </h1>
               <p className="text-xs sm:text-sm text-ink-secondary">
-                Hệ thống Phân tích Log Máy chủ &amp; Cảnh báo Sự cố Tập trung
+                Phân tích Log Máy chủ &amp; Cảnh báo Sự cố Tập trung
               </p>
             </div>
           </div>
@@ -163,9 +163,8 @@ export const LoginPage: React.FC = () => {
             <div className="neu-inset px-3.5 py-2.5 text-xs text-brand-navy flex items-start gap-2.5">
               <UserCheck className="h-4 w-4 shrink-0 mt-0.5 text-brand-teal" aria-hidden="true" />
               <span>
-                Đăng nhập bằng tài khoản <strong className="font-mono">ADMIN</strong> hoặc{' '}
-                <strong className="font-mono">SRE_DEV</strong> để mở thẳng ngữ cảnh điều tra từ
-                Deep-link.
+                Đăng nhập bằng tài khoản <strong>Quản trị viên</strong> hoặc{' '}
+                <strong>Kỹ sư vận hành</strong> để mở thẳng danh sách log từ liên kết cảnh báo.
               </span>
             </div>
           )}
@@ -256,22 +255,21 @@ export const LoginPage: React.FC = () => {
               {submitting ? (
                 <>
                   <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                  <span>Đang xác thực JWT...</span>
+                  <span>Đang đăng nhập...</span>
                 </>
               ) : (
                 <>
                   <LogIn className="h-4 w-4" aria-hidden="true" />
-                  <span>Đăng nhập vào Hệ thống</span>
+                  <span>Đăng nhập</span>
                 </>
               )}
             </button>
           </form>
 
-          {/* Demo RBAC Quick-Fill Pills (Report Section 5.1.2) */}
+          {/* Tài khoản dùng thử nhanh theo phân quyền */}
           <div className="pt-4 border-t border-neu-border/80 space-y-2.5">
-            <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-              <span>Điền nhanh tài khoản Demo (RBAC)</span>
-              <span className="font-mono">Mục 5.1.2</span>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
+              Chọn nhanh tài khoản dùng thử
             </div>
             <div className="grid grid-cols-3 gap-2.5">
               {DEMO_ACCOUNTS.map((preset) => {
@@ -304,12 +302,9 @@ export const LoginPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Footer System Metadata */}
-        <div className="text-center text-xs text-ink-muted space-y-1">
-          <div className="font-mono tabular-nums">
-            Stateless JWT · RBAC 3 Vai trò · Audit Trail PostgreSQL 16
-          </div>
-          <div>Đề tài 78219 — Kiến trúc &amp; Thiết kế Phần mềm</div>
+        {/* Footer */}
+        <div className="text-center text-xs text-ink-muted">
+          Hệ thống Giám sát, Phân tích Nhật ký &amp; Cảnh báo Sự cố Tập trung
         </div>
       </div>
     </div>

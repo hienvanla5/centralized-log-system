@@ -7,18 +7,18 @@
 
 - **Đề tài:** Hệ thống phân tích log máy chủ tập trung (CSLA — Mã đề tài: `78219`)
 - **Sinh viên thực hiện:** **La Văn Hiến** (`[Điền Mã SV]` — Lớp Kỹ thuật phần mềm K22B)
-- **Giai đoạn đang mở:** `Đợt 8 (Sprint 5B — Đóng gói Toàn hệ thống)`
-- **Tổng tiến độ:** **`50 / 64 Tasks`** (`78.1%`) | **`160 / 200 Story Points`** (`80.0%`)
-- **Cập nhật lần cuối:** `2026-12-13 09:21`
+- **Giai đoạn đang mở:** `Đợt 9 (Sprint 6 — Kiểm thử Chương 5 & Nghiệm thu)`
+- **Tổng tiến độ:** **`55 / 64 Tasks`** (`85.9%`) | **`174 / 200 Story Points`** (`87.0%`)
+- **Cập nhật lần cuối:** `2026-12-13 09:43`
 
 ### Tiến độ theo 4 Phân hệ Kỹ thuật
 
 | Phân hệ công việc (Sheet) | Tổng Task | Hoàn thành | Đang làm | Chưa làm | Story Point (Xong / Tổng) | Tiến độ (%) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Tasks - Infra & Testing** | 18 | 10 | 0 | 8 | `28 / 49 SP` | 55.6% |
+| **Tasks - Infra & Testing** | 18 | 12 | 0 | 6 | `33 / 49 SP` | 66.7% |
 | **Tasks - Stream & Worker** | 18 | 16 | 0 | 2 | `52 / 59 SP` | 88.9% |
 | **Tasks - API & Storage** | 19 | 18 | 0 | 1 | `62 / 65 SP` | 94.7% |
-| **Tasks - Web Dashboard** | 9 | 6 | 0 | 3 | `18 / 27 SP` | 66.7% |
+| **Tasks - Web Dashboard** | 9 | 9 | 0 | 0 | `27 / 27 SP` | 100.0% |
 
 ---
 
@@ -28,9 +28,9 @@ Các task dưới đây đã thỏa mãn **100% điều kiện tiên quyết** v
 
 | Mã Task | Đợt | Tên công việc | Phụ trách | SP | Mở khóa tiếp cho |
 | :---: | :-: | :--- | :---: | :-: | :--- |
-| **`WEB-007`** | Đợt 8 | Xây dựng trang Dashboard Tổng quan & Pipeline Observability (/observability) tự động cập nhật mỗi <= 10 giây | La Văn Hiến | 4 | `INF-011` |
-| **`WEB-008`** | Đợt 8 | Xây dựng giao diện Tạo/Sửa/Bật tắt quy tắc cảnh báo động (/rules) và bảng trực quan hóa 4 tầng chính sách ILM | La Văn Hiến | 3 | `INF-011` |
-| **`WEB-009`** | Đợt 8 | Xây dựng giao diện Báo cáo Ngày (/reports) hiển thị SLA %, Top dịch vụ/mã lỗi, nút tổng hợp ngay & tải PDF/Excel | La Văn Hiến | 2 | `INF-011` |
+| **`STR-011`** | Đợt 9 | Thiết lập Bot qua @BotFather, tối ưu độ trễ cảnh báo toàn trình <= 30s dưới bão tải & kiểm chứng TC-F03, TC-F04 | La Văn Hiến | 4 | `INF-013` |
+| **`STR-018`** | Đợt 9 | Tinh chỉnh hiệu năng đọc/ghi song song nhiều phân vùng Kafka và phối hợp kiểm chứng TC-F02, TC-NFR02, TC-NFR05 | La Văn Hiến | 3 | `INF-013` |
+| **`API-019`** | Đợt 9 | Phối hợp kiểm thử phân quyền RBAC 3 vai trò (TC-F09), chỉ số Observability (TC-F08) và hiệu quả Redis Cache dưới tải cao | La Văn Hiến | 3 | `INF-013` |
 
 ---
 
@@ -126,11 +126,11 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 ### Đợt 8 (Sprint 5B — Đóng gói Toàn hệ thống)
 *Giao diện Observability/Rules/Reports, Nginx Reverse Proxy (:3000) & Multi-stage Dockerfiles*
 
-- [ ] **INF-011** | Cấu hình Nginx Reverse Proxy (infra/nginx/nginx.conf) mở cổng :3000 & thiết lập Rate Limiting | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-018, WEB-007, WEB-008, WEB-009`
-- [ ] **INF-012** | Viết Dockerfiles multi-stage (Node 20 Alpine) tối ưu kích thước image cho 3 dịch vụ NestJS, Web & Generator | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-011, INF-010`
-- [ ] **WEB-007** | Xây dựng trang Dashboard Tổng quan & Pipeline Observability (/observability) tự động cập nhật mỗi <= 10 giây | `SP:4` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-018`
-- [ ] **WEB-008** | Xây dựng giao diện Tạo/Sửa/Bật tắt quy tắc cảnh báo động (/rules) và bảng trực quan hóa 4 tầng chính sách ILM | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-003, STR-010, API-015`
-- [ ] **WEB-009** | Xây dựng giao diện Báo cáo Ngày (/reports) hiển thị SLA %, Top dịch vụ/mã lỗi, nút tổng hợp ngay & tải PDF/Excel | `SP:2` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-014`
+- [x] **INF-011** | Cấu hình Nginx Reverse Proxy (infra/nginx/nginx.conf) mở cổng :3000 & thiết lập Rate Limiting | `SP:3` | `Owner:La Văn Hiến` | `Deps:API-018, WEB-007, WEB-008, WEB-009`
+- [x] **INF-012** | Viết Dockerfiles multi-stage (Node 20 Alpine) tối ưu kích thước image cho 3 dịch vụ NestJS, Web & Generator | `SP:2` | `Owner:La Văn Hiến` | `Deps:INF-011, INF-010`
+- [x] **WEB-007** | Xây dựng trang Dashboard Tổng quan & Pipeline Observability (/observability) tự động cập nhật mỗi <= 10 giây | `SP:4` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-018`
+- [x] **WEB-008** | Xây dựng giao diện Tạo/Sửa/Bật tắt quy tắc cảnh báo động (/rules) và bảng trực quan hóa 4 tầng chính sách ILM | `SP:3` | `Owner:La Văn Hiến` | `Deps:WEB-003, STR-010, API-015`
+- [x] **WEB-009** | Xây dựng giao diện Báo cáo Ngày (/reports) hiển thị SLA %, Top dịch vụ/mã lỗi, nút tổng hợp ngay & tải PDF/Excel | `SP:2` | `Owner:La Văn Hiến` | `Deps:WEB-003, API-014`
 
 ### Đợt 9 (Sprint 6 — Kiểm thử Chương 5 & Nghiệm thu)
 *Tự động đo kiểm TC-F01..09 & TC-NFR01..06, chụp Hình 5.1–5.4, xuất số liệu & diễn tập Demo*
@@ -189,3 +189,8 @@ Quy ước ký hiệu trạng thái chuẩn (tương thích script đồng bộ 
 | 2026-12-12 22:11 | `WEB-005` | La Văn Hiến | LogDetailRow (.neu-inset Stack Trace + JSON + PII highlight + 1-click Filter by trace_id) & Telegram Deep-link URL auto-hydration; live Playwright browser E2E PASS (<= 3 clicks, 0 console errors, 0 horizontal overflow at 1366x768 & 1920x1080) |
 | 2026-12-12 22:11 | `WEB-006` | La Văn Hiến | IncidentsPage + incidents-api (4 Soft UI KPIs, dedup '100 log -> 1 cảnh báo' badge, RBAC read-only for MANAGER, PATCH status & 1-click Xem log for ADMIN/SRE_DEV); live Playwright browser E2E PASS |
 | 2026-12-13 09:21 | `API-011`, `STR-010`, `API-012`, `API-013`, `API-014`, `API-015`, `API-016`, `API-017`, `API-018` | La Văn Hiến | Wave 7 PASS: 19/19 unit tests + live E2E (Hot-reload 1-2ms 0s downtime, TC-F09 403, Batch ES report 26ms + PDF 4.5KB/XLSX 9.7KB, Cold ILM compression 73.61% vs raw / 42.62% vs Hot, Observability 5s interval <=10s SLA) |
+| 2026-12-13 09:32 | `WEB-007` | La Văn Hiến | Hoàn thiện ObservabilityPage.tsx (/observability) Soft UI: 4 KPI tabular-nums, 2 biểu đồ Recharts streaming, trạng thái 4 dịch vụ, cảnh báo BR-10, live polling 5s (<=10s). Playwright 1366x768 & 1920x1080 PASS 0 lỗi. |
+| 2026-12-13 09:32 | `WEB-008` | La Văn Hiến | Hoàn thiện RulesIlmPage.tsx (/rules) Soft UI: CRUD AlertRule + công tắc toggle nạp nóng 0s downtime (Redis Pub/Sub), trực quan 4 tầng ILM & nút mô phỏng nén Cold >=60% (TC-F05/F09). Playwright PASS 0 lỗi. |
+| 2026-12-13 09:32 | `WEB-009` | La Văn Hiến | Hoàn thiện DailyReportsPage.tsx (/reports) Soft UI: KPI SLA %, Top 10 mã lỗi Recharts, bảng SLA dịch vụ, nút Tổng hợp ngay & tải PDF (4528B) + Excel (9674B) qua JWT Blob cho cả Admin & Manager (TC-F07). Playwright PASS 0 lỗi. |
+| 2026-12-13 09:43 | `INF-011` | La Văn Hiến | Hoàn thiện infra/nginx/nginx.conf mở cổng :3000 phục vụ SPA fallback + proxy /api/v1/* -> api-service:4000, limit_req_zone 100r/s burst=100 nodelay trả HTTP 429 JSON. Kiểm chứng thực tế: 50/50 search đồng thời 200 (p95=411ms), burst 220 req chặn sớm 429 JSON, Playwright full-stack trên :3000 PASS 0 lỗi. |
+| 2026-12-13 09:43 | `INF-012` | La Văn Hiến | Hoàn thiện 5 Multi-stage Dockerfiles (Node 20 Alpine + Nginx 1.27 Alpine), .dockerignore & full-stack docker-compose.yml (log-worker-service hỗ trợ --scale). Kiểm chứng docker compose up -d --build: 9/9 container Up/Healthy, tổng RAM thực tế ~1.28 GB (trần mem_limit 3.90 GB <= 5.2 GB, fluent-bit 6.29 MiB / 0.15% CPU), container log-generator build & chạy sạch. |

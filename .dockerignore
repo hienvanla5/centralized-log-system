@@ -1,0 +1,22 @@
+# Optimize Docker build context across all 5 CSLA application Dockerfiles
+.git
+.gitignore
+.gitattributes
+.agents
+.env
+.env.*
+!.env.example
+
+node_modules
+**/node_modules
+**/dist
+**/coverage
+
+docs
+reports-output
+infra/sample-logs
+logs
+*.log
+*.md
+*.docx
+*.xlsx
